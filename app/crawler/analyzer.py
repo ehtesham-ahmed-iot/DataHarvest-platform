@@ -194,11 +194,33 @@ def _discover_repeated_pattern(soup: BeautifulSoup) -> tuple[str | None, dict[st
     if sample.find("img"):
         fields["image_url"] = ["img::attr(src)", "img::attr(data-src)"]
 
-    # Description / details
-    for desc_sel in (".description", ".desc", "p", "small.author", ".country-info", "[class*='info']"):
-        if sample.select_one(desc_sel):
-            fields["description"] = [desc_sel]
-            break
+    # Auto-detect individual semantic child fields (e.g. .country-capital, .country-population, .country-area)
+    _skip_tokens = {"row", "col", "item", "card", "info", "header", "footer", "title", "price", "name", "btn", "button"}
+    for el in sample.find_all(["span", "dd", "td", "small", "div"]):
+        classes = el.get("class") or []
+        if not classes:
+            continue
+        # Only leaf-like elements with short text
+        if el.find(["div", "p", "ul", "table"]):
+            continue
+        txt = el.get_text(" ", strip=True)
+        if not txt or len(txt) > 120:
+            continue
+        raw_cls = classes[0].lower()
+        # Derive clean field name: "country-capital" -> "capital", "author" -> "author"
+        part = raw_cls.split("-")[-1].split("_")[-1]
+        if not part or part in _skip_tokens or part in fields or len(part) < 3:
+            continue
+        sel = _css_for_tag(el)
+        if sel not in [s for slist in fields.values() for s in slist]:
+            fields[part] = [sel]
+
+    # Description / details fallback if no individual fields were found
+    if "description" not in fields and len(fields) <= 2:
+        for desc_sel in (".description", ".desc", "p", "small.author", ".country-info", "[class*='info']"):
+            if sample.select_one(desc_sel):
+                fields["description"] = [desc_sel]
+                break
 
     # Availability
     for avail_sel in (".availability", ".instock", ".stock"):
