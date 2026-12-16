@@ -3,191 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataHarvest — Web Extraction &amp; Quality Platform</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>DataHarvest</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <div id="loginView" class="login-shell">
-    <div class="login-card">
-      <div class="login-brand">
-        <span class="brand-badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-            <path d="M2 17l10 5 10-5"></path>
-            <path d="M2 12l10 5 10-5"></path>
-          </svg>
-        </span>
-        <span>DataHarvest</span>
+    <div class="login-box">
+      <div class="login-header">
+        <span class="wordmark">DataHarvest</span>
+        <span class="version-tag">v0.1.0</span>
       </div>
-      <h1>Sign in to Operations Console</h1>
-      <p class="muted">Manage scheduled crawls, monitor change detection, and export validated datasets.</p>
-      <form id="loginForm" class="stack">
-        <label class="field">
-          <span>Username</span>
-          <input type="text" id="loginUsername" value="admin" autocomplete="username" required />
-        </label>
-        <label class="field">
-          <span>Password</span>
-          <input type="password" id="loginPassword" placeholder="Enter operator password" autocomplete="current-password" required />
-        </label>
-        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
-      </form>
-      <p id="loginError" class="error-text hidden"></p>
-      <div class="login-footer muted">
-        Scheduled Crawling &middot; Playwright Pools &middot; Quality Rules &middot; REST API
+      <div class="login-panel">
+        <h1>Sign in</h1>
+        <form id="loginForm" class="stack">
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="loginUsername" value="admin" autocomplete="username" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="loginPassword" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+        </form>
+        <p id="loginError" class="error-text hidden"></p>
       </div>
     </div>
   </div>
 
   <div id="appShell" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <span class="brand-badge">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-            <path d="M2 17l10 5 10-5"></path>
-            <path d="M2 12l10 5 10-5"></path>
-          </svg>
-        </span>
-        <div>
-          <div class="sidebar-title">DataHarvest</div>
-          <div class="sidebar-sub">Extraction Platform</div>
-        </div>
+    <header class="global-bar">
+      <div class="global-bar-left">
+        <span class="wordmark wordmark-light">DataHarvest</span>
+        <span class="bar-sep">/</span>
+        <span class="bar-context" id="pageTitle">Overview &amp; Runs</span>
       </div>
-
-      <nav class="nav-list" role="tablist">
-        <div class="nav-group-label">Operations</div>
-        <button class="nav-item active" data-tab="runs" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
-          Overview &amp; Runs
-        </button>
-        <button class="nav-item" data-tab="sources" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
-          Crawl Sources
-        </button>
-
-        <div class="nav-group-label">Data &amp; Quality</div>
-        <button class="nav-item" data-tab="items" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-          </svg>
-          Dataset &amp; Exports
-        </button>
-        <button class="nav-item" data-tab="changes" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M16 3h5v5"></path>
-            <path d="M8 3H3v5"></path>
-            <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"></path>
-            <path d="m15 9 6-6"></path>
-          </svg>
-          Change Detection
-        </button>
-
-        <div class="nav-group-label">Infrastructure</div>
-        <button class="nav-item" data-tab="infra" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-            <line x1="6" y1="6" x2="6.01" y2="6"></line>
-            <line x1="6" y1="18" x2="6.01" y2="18"></line>
-          </svg>
-          Proxies &amp; API Keys
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <a href="/docs" target="_blank" rel="noopener" class="nav-link">
-          API Reference (/docs)
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </a>
-        <div class="operator-row">
-          <span class="status-dot"></span>
-          <span class="operator-name">admin</span>
-          <button id="logoutBtn" class="btn-link" type="button">Sign out</button>
-        </div>
+      <div class="global-bar-right">
+        <span class="sync-text" id="lastUpdated">Synced: -</span>
+        <label class="bar-toggle">
+          <input type="checkbox" id="autoRefreshToggle" /> Auto-refresh
+        </label>
+        <button class="btn btn-bar" id="globalRefreshBtn" type="button">Refresh</button>
+        <button class="btn btn-primary" id="quickNewSourceBtn" type="button">New source</button>
+        <button id="logoutBtn" class="btn btn-bar" type="button">Sign out</button>
       </div>
-    </aside>
+    </header>
 
-    <div class="workspace">
-      <header class="workspace-header">
-        <div class="header-title-block">
-          <h2 id="pageTitle">Overview &amp; Runs</h2>
-          <span class="muted" id="lastUpdated">Last synced: -</span>
+    <div class="main-layout">
+      <aside class="sidebar">
+        <nav class="nav-list" role="tablist">
+          <button class="nav-item active" data-tab="runs" type="button">Overview &amp; Runs</button>
+          <button class="nav-item" data-tab="sources" type="button">Crawl Sources</button>
+          <button class="nav-item" data-tab="items" type="button">Dataset &amp; Exports</button>
+          <button class="nav-item" data-tab="changes" type="button">Change Detection</button>
+          <button class="nav-item" data-tab="infra" type="button">Proxies &amp; API Keys</button>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="/docs" target="_blank" rel="noopener" class="nav-link">OpenAPI Docs (/docs)</a>
+          <div class="operator-row">
+            <span class="status-dot"></span>
+            <span class="muted">Operator: admin</span>
+          </div>
         </div>
-        <div class="header-actions">
-          <label class="checkbox-label">
-            <input type="checkbox" id="autoRefreshToggle" /> Auto-refresh (15s)
-          </label>
-          <button class="btn btn-secondary" id="globalRefreshBtn" type="button">Refresh</button>
-          <button class="btn btn-primary" id="quickNewSourceBtn" type="button">+ New Source</button>
-        </div>
-      </header>
+      </aside>
 
       <main class="workspace-body">
-        <section class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Active Sources</span>
-              <span class="kpi-pill">TARGETS</span>
-            </div>
-            <div class="kpi-value" id="kpiSources">0 / 0</div>
-            <div class="kpi-sub">Configured crawl pipelines</div>
+        <section class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-label">Active Sources</div>
+            <div class="metric-value" id="kpiSources">0 / 0</div>
+            <div class="metric-sub">Configured targets</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Run Success Rate</span>
-              <span class="kpi-pill">HEALTH</span>
-            </div>
-            <div class="kpi-value" id="kpiSuccessRate">0%</div>
-            <div class="kpi-sub" id="kpiRunsSub">0 completed, 0 failed</div>
+          <div class="metric-cell">
+            <div class="metric-label">Run Success Rate</div>
+            <div class="metric-value" id="kpiSuccessRate">0%</div>
+            <div class="metric-sub" id="kpiRunsSub">0 completed, 0 failed</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Valid Items</span>
-              <span class="kpi-pill">QUALITY</span>
-            </div>
-            <div class="kpi-value" id="kpiItems">0</div>
-            <div class="kpi-sub" id="kpiAnomaliesSub">0 anomalies flagged</div>
+          <div class="metric-cell">
+            <div class="metric-label">Valid Items</div>
+            <div class="metric-value" id="kpiItems">0</div>
+            <div class="metric-sub" id="kpiAnomaliesSub">0 anomalies flagged</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Bandwidth Used</span>
-              <span class="kpi-pill">NETWORK</span>
-            </div>
-            <div class="kpi-value" id="kpiBandwidth">0 MB</div>
-            <div class="kpi-sub">Total payload transferred</div>
+          <div class="metric-cell">
+            <div class="metric-label">Bandwidth Used</div>
+            <div class="metric-value" id="kpiBandwidth">0 MB</div>
+            <div class="metric-sub">Total payload</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">Healthy Proxies</span>
-              <span class="kpi-pill">EGRESS</span>
-            </div>
-            <div class="kpi-value" id="kpiProxies">0 / 0</div>
-            <div class="kpi-sub">Verified proxy endpoints</div>
+          <div class="metric-cell">
+            <div class="metric-label">Healthy Proxies</div>
+            <div class="metric-value" id="kpiProxies">0 / 0</div>
+            <div class="metric-sub">Active egress pool</div>
           </div>
         </section>
 
         <!-- TAB: RUNS -->
         <section id="tab-runs" class="tab-panel">
           <div class="charts-grid">
-            <div class="card">
-              <div class="card-header">
-                <h3>Items Extracted vs Valid (Recent Runs)</h3>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Items Extracted vs Valid</h3>
                 <div class="chart-legend">
                   <span class="legend-item"><i class="swatch swatch-light"></i> Extracted</span>
                   <span class="legend-item"><i class="swatch swatch-dark"></i> Valid</span>
@@ -195,29 +109,29 @@
               </div>
               <div id="itemsChart" class="chart-box"></div>
             </div>
-            <div class="card">
-              <div class="card-header">
+            <div class="panel">
+              <div class="panel-header">
                 <h3>Bandwidth per Run (KB)</h3>
                 <div class="chart-legend">
-                  <span class="legend-item"><i class="swatch swatch-light"></i> Payload KB</span>
+                  <span class="legend-item"><i class="swatch swatch-light"></i> KB</span>
                 </div>
               </div>
               <div id="bandwidthChart" class="chart-box"></div>
             </div>
           </div>
 
-          <div id="emptyOnboarding" class="card empty-state hidden">
-            <h3>No crawl runs recorded yet</h3>
-            <p class="muted">Configure a custom target in <strong>Crawl Sources</strong> or run a live extraction against a public scraping sandbox to populate metrics, quality checks, and exports.</p>
+          <div id="emptyOnboarding" class="panel empty-state hidden">
+            <h3>No crawl runs yet</h3>
+            <p class="muted">Create a source under Crawl Sources, or run a live test against a public scraping sandbox:</p>
             <div class="toolbar">
-              <button class="btn btn-primary" id="seedBooksBtn" type="button">Run Static Sandbox (Books to Scrape)</button>
-              <button class="btn btn-secondary" id="seedQuotesJsBtn" type="button">Run Playwright Sandbox (Quotes JS)</button>
+              <button class="btn btn-primary" id="seedBooksBtn" type="button">Run Static Sandbox (books.toscrape.com)</button>
+              <button class="btn btn-secondary" id="seedQuotesJsBtn" type="button">Run Playwright Sandbox (quotes.toscrape.com/js)</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h3>Crawler Run History</h3>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Run History</h3>
             </div>
             <div class="table-wrap">
               <table>
@@ -251,9 +165,9 @@
 
         <!-- TAB: SOURCES -->
         <section id="tab-sources" class="tab-panel hidden">
-          <div class="card">
-            <div class="card-header">
-              <h3>Register Crawl Source</h3>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Add Crawl Source</h3>
               <div class="toolbar">
                 <button class="btn btn-secondary" id="presetBooksBtn" type="button">Preset: Books (Static)</button>
                 <button class="btn btn-secondary" id="presetQuotesBtn" type="button">Preset: Quotes JS (Playwright)</button>
@@ -303,13 +217,13 @@
                 <label class="checkbox-label">
                   <input type="checkbox" id="srcRobots" checked /> Respect robots.txt
                 </label>
-                <button type="submit" class="btn btn-primary">Save Source</button>
+                <button type="submit" class="btn btn-primary">Save source</button>
               </div>
             </form>
           </div>
 
-          <div class="card">
-            <div class="card-header">
+          <div class="panel">
+            <div class="panel-header">
               <h3>Configured Sources</h3>
             </div>
             <div class="table-wrap">
@@ -333,8 +247,8 @@
 
         <!-- TAB: ITEMS -->
         <section id="tab-items" class="tab-panel hidden">
-          <div class="card">
-            <div class="card-header">
+          <div class="panel">
+            <div class="panel-header">
               <h3>Enriched Dataset</h3>
               <div class="toolbar">
                 <button class="btn btn-primary" id="exportCsvBtn" type="button">Export CSV</button>
@@ -381,8 +295,8 @@
 
         <!-- TAB: CHANGES -->
         <section id="tab-changes" class="tab-panel hidden">
-          <div class="card">
-            <div class="card-header">
+          <div class="panel">
+            <div class="panel-header">
               <h3>Change Detection Events</h3>
               <div class="toolbar">
                 <select id="changeSourceFilter">
@@ -427,14 +341,14 @@
         <!-- TAB: INFRA -->
         <section id="tab-infra" class="tab-panel hidden">
           <div class="split-grid">
-            <div class="card">
-              <div class="card-header">
+            <div class="panel">
+              <div class="panel-header">
                 <h3>Proxy Pool Health</h3>
               </div>
-              <form id="proxyForm" class="toolbar">
+              <form id="proxyForm" class="toolbar filter-bar">
                 <input type="text" id="proxyLabel" placeholder="Label (e.g. US-East-1)" required />
                 <input type="url" id="proxyUrl" placeholder="http://user:pass@host:port" required />
-                <button type="submit" class="btn btn-primary">Add Proxy</button>
+                <button type="submit" class="btn btn-primary">Add proxy</button>
               </form>
               <div class="table-wrap">
                 <table>
@@ -452,13 +366,13 @@
               </div>
             </div>
 
-            <div class="card">
-              <div class="card-header">
+            <div class="panel">
+              <div class="panel-header">
                 <h3>API Keys</h3>
               </div>
-              <form id="apiKeyForm" class="toolbar">
+              <form id="apiKeyForm" class="toolbar filter-bar">
                 <input type="text" id="apiKeyName" placeholder="Key name (e.g. BI Pipeline)" required />
-                <button type="submit" class="btn btn-primary">Generate Key</button>
+                <button type="submit" class="btn btn-primary">Generate key</button>
               </form>
               <div id="newKeyBanner" class="notice hidden"></div>
               <div class="table-wrap">
