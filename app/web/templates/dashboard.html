@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataHarvest</title>
+  <title>DataHarvest — Extraction &amp; Quality Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,15 +15,16 @@
       <div class="global-bar-left">
         <span class="wordmark">DataHarvest</span>
         <span class="bar-sep">/</span>
-        <span class="bar-context" id="pageTitle">Overview &amp; Runs</span>
+        <span class="bar-context" id="pageTitle">Overview</span>
       </div>
-      <div class="global-bar-right" id="headerActions">
+      <div class="global-bar-right">
         <span class="sync-text" id="lastUpdated">Not signed in</span>
+        <button class="btn btn-secondary" id="themeToggleBtn" type="button">Light mode</button>
         <label class="bar-toggle auth-only hidden">
           <input type="checkbox" id="autoRefreshToggle" /> Auto-refresh
         </label>
         <button class="btn btn-secondary auth-only hidden" id="globalRefreshBtn" type="button">Refresh</button>
-        <button class="btn btn-primary auth-only hidden" id="quickNewSourceBtn" type="button">New source</button>
+        <button class="btn btn-primary auth-only hidden" id="quickNewScrapeBtn" type="button">New Scrape</button>
       </div>
     </header>
 
@@ -31,45 +32,53 @@
       <aside class="sidebar">
         <div class="sidebar-top">
           <nav class="nav-list" role="tablist">
-            <button class="nav-item active" data-tab="runs" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-              </svg>
-              Overview &amp; Runs
+            <button class="nav-item active" data-tab="overview" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+              Overview
+            </button>
+            <button class="nav-item" data-tab="scraper" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              Web Scraper
             </button>
             <button class="nav-item" data-tab="sources" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <path d="M12 3a14 14 0 0 1 3.5 9 14 14 0 0 1-3.5 9 14 14 0 0 1-3.5-9 14 14 0 0 1 3.5-9z"></path>
-              </svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 3.5 9 14 14 0 0 1-3.5 9 14 14 0 0 1-3.5-9 14 14 0 0 1 3.5-9z"></path></svg>
               Crawl Sources
             </button>
+            <button class="nav-item" data-tab="scheduler" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+              Scheduler
+            </button>
+            <button class="nav-item" data-tab="live" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              Live Crawl Monitor
+            </button>
+            <button class="nav-item" data-tab="runs" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              Run History
+            </button>
             <button class="nav-item" data-tab="items" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-              </svg>
-              Dataset &amp; Exports
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+              Extracted Datasets
             </button>
             <button class="nav-item" data-tab="changes" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-              </svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
               Change Detection
             </button>
-            <button class="nav-item" data-tab="infra" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="3" width="20" height="7" rx="2"></rect>
-                <rect x="2" y="14" width="20" height="7" rx="2"></rect>
-                <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
-                <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
-              </svg>
-              Proxies &amp; API Keys
+            <button class="nav-item" data-tab="quality" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Data Quality
+            </button>
+            <button class="nav-item" data-tab="proxies" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect></svg>
+              Proxy Health
+            </button>
+            <button class="nav-item" data-tab="apikeys" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+              API Keys
+            </button>
+            <button class="nav-item" data-tab="settings" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              Settings
             </button>
           </nav>
         </div>
@@ -79,23 +88,14 @@
             <div class="sidebar-auth-title">Operator Sign In</div>
             <form id="loginForm" class="stack">
               <div class="input-pill">
-                <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
+                <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" required />
               </div>
               <div class="input-pill">
-                <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
+                <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required />
                 <button type="button" id="togglePasswordBtn" class="icon-btn" aria-label="Toggle password visibility">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 </button>
               </div>
               <button type="submit" class="btn-login">Log in</button>
@@ -110,14 +110,7 @@
               <span class="badge badge-ok">active</span>
             </div>
             <a href="/docs" target="_blank" rel="noopener" class="nav-link">OpenAPI Docs (/docs)</a>
-            <button id="logoutBtn" class="btn-logout" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
-              Log out
-            </button>
+            <button id="logoutBtn" class="btn-logout" type="button">Log out</button>
           </div>
         </div>
       </aside>
@@ -129,47 +122,47 @@
             <span>Session locked</span>
           </div>
           <h3>Sign in to DataHarvest Console</h3>
-          <p class="muted">Enter your operator credentials in the sidebar to manage crawl schedules, inspect run telemetry, review change events, and export datasets.</p>
+          <p class="muted">Enter your operator credentials in the sidebar to analyze websites, schedule crawls, monitor live jobs, and export validated datasets.</p>
           <div class="toolbar">
             <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">View API Documentation (/docs)</a>
           </div>
         </div>
 
         <div id="authedContent" class="hidden">
-          <section class="metrics-strip">
-            <div class="metric-cell">
-              <div class="metric-label">Active Sources</div>
-              <div class="metric-value" id="kpiSources">0 / 0</div>
-              <div class="metric-sub">Configured targets</div>
+          <!-- OVERVIEW -->
+          <section id="tab-overview" class="tab-panel">
+            <div class="metrics-strip">
+              <div class="metric-cell">
+                <div class="metric-label">Crawl Sources</div>
+                <div class="metric-value" id="kpiSources">0 / 0</div>
+                <div class="metric-sub">Active / Total</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">Running Jobs</div>
+                <div class="metric-value" id="kpiRunning">0</div>
+                <div class="metric-sub" id="kpiSuccessRateSub">Success rate: 0%</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">Valid Records</div>
+                <div class="metric-value" id="kpiItems">0</div>
+                <div class="metric-sub" id="kpiQualitySub">0 dup, 0 invalid</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">Bandwidth Used</div>
+                <div class="metric-value" id="kpiBandwidth">0 MB</div>
+                <div class="metric-sub" id="kpiRunsSub">0 completed, 0 failed</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">Changes &amp; Proxies</div>
+                <div class="metric-value" id="kpiChanges">0</div>
+                <div class="metric-sub" id="kpiProxiesSub">0 / 0 proxies healthy</div>
+              </div>
             </div>
-            <div class="metric-cell">
-              <div class="metric-label">Run Success Rate</div>
-              <div class="metric-value" id="kpiSuccessRate">0%</div>
-              <div class="metric-sub" id="kpiRunsSub">0 completed, 0 failed</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Valid Items</div>
-              <div class="metric-value" id="kpiItems">0</div>
-              <div class="metric-sub" id="kpiAnomaliesSub">0 anomalies flagged</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Bandwidth Used</div>
-              <div class="metric-value" id="kpiBandwidth">0 MB</div>
-              <div class="metric-sub">Total payload</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Healthy Proxies</div>
-              <div class="metric-value" id="kpiProxies">0 / 0</div>
-              <div class="metric-sub">Active egress pool</div>
-            </div>
-          </section>
 
-          <!-- TAB: RUNS -->
-          <section id="tab-runs" class="tab-panel">
             <div class="charts-grid">
               <div class="panel">
                 <div class="panel-header">
-                  <h3>Items Extracted vs Valid</h3>
+                  <h3>Extracted vs Valid Items (Recent Runs)</h3>
                   <div class="chart-legend">
                     <span class="legend-item"><i class="swatch swatch-light"></i> Extracted</span>
                     <span class="legend-item"><i class="swatch swatch-dark"></i> Valid</span>
@@ -189,16 +182,213 @@
             </div>
 
             <div id="emptyOnboarding" class="panel empty-state hidden">
-              <h3>No crawl runs recorded</h3>
-              <p class="muted">Register a target website under <strong>Crawl Sources</strong> and trigger a crawl to collect real items, change events, and bandwidth telemetry.</p>
+              <h3>No crawl runs recorded yet</h3>
+              <p class="muted">Use the <strong>Web Scraper</strong> wizard to analyze any public URL, preview extracted data, and launch your first crawl.</p>
               <div class="toolbar">
-                <button class="btn btn-primary" id="goToSourcesBtn" type="button">Configure Crawl Source</button>
+                <button class="btn btn-primary" id="goToScraperBtn" type="button">Open Web Scraper</button>
               </div>
             </div>
+          </section>
 
+          <!-- WEB SCRAPER WIZARD -->
+          <section id="tab-scraper" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Analyze &amp; Configure Website Extraction</h3>
+              </div>
+              <form id="analyzeForm" class="toolbar filter-bar">
+                <input type="url" id="analyzeUrl" style="flex:1; min-width:260px;" placeholder="https://example.com/products" required />
+                <select id="analyzeEngineOverride">
+                  <option value="">Auto-detect engine</option>
+                  <option value="static">Force static (BeautifulSoup)</option>
+                  <option value="playwright">Force dynamic (Playwright)</option>
+                </select>
+                <button type="submit" class="btn btn-primary" id="analyzeBtn">Analyze Website</button>
+              </form>
+              <div id="analyzeRestriction" class="notice error-notice hidden"></div>
+              <div id="analyzeSummary" class="hidden">
+                <div class="metrics-strip" style="margin-top:12px;">
+                  <div class="metric-cell">
+                    <div class="metric-label">Detected Engine</div>
+                    <div class="metric-value" id="azEngine" style="font-size:16px;">-</div>
+                  </div>
+                  <div class="metric-cell">
+                    <div class="metric-label">Extraction Mode</div>
+                    <div class="metric-value" id="azMode" style="font-size:16px;">-</div>
+                  </div>
+                  <div class="metric-cell">
+                    <div class="metric-label">robots.txt</div>
+                    <div class="metric-value" id="azRobots" style="font-size:16px;">-</div>
+                  </div>
+                  <div class="metric-cell">
+                    <div class="metric-label">JSON-LD / Meta</div>
+                    <div class="metric-value" id="azMeta" style="font-size:16px;">-</div>
+                  </div>
+                </div>
+
+                <form id="saveAnalyzedForm" class="form-grid" style="margin-top:12px;">
+                  <label class="field">
+                    <span>Crawler Name</span>
+                    <input type="text" id="azName" placeholder="Descriptive name for this source" required />
+                  </label>
+                  <label class="field">
+                    <span>Item CSS Selector</span>
+                    <input type="text" id="azItemSelector" required />
+                  </label>
+                  <label class="field">
+                    <span>Pagination Selector (optional)</span>
+                    <input type="text" id="azPaginationSelector" />
+                  </label>
+                  <label class="field">
+                    <span>Max Pages</span>
+                    <input type="number" id="azMaxPages" value="2" min="1" max="50" />
+                  </label>
+                  <label class="field">
+                    <span>Schedule</span>
+                    <select id="azSchedulePreset">
+                      <option value="manual">Manual only</option>
+                      <option value="hourly">Hourly</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Throttle (seconds)</span>
+                    <input type="number" id="azThrottle" value="1.5" min="0" step="0.5" />
+                  </label>
+                  <div class="field span-2">
+                    <span>Select Fields to Extract</span>
+                    <div id="azFieldCheckboxes" class="toolbar"></div>
+                  </div>
+                  <label class="field span-2">
+                    <span>Field Selectors (JSON — edit if custom selectors needed)</span>
+                    <textarea id="azFieldSelectors" rows="3" required></textarea>
+                  </label>
+                  <div class="form-actions span-2">
+                    <button type="button" class="btn btn-secondary" id="retestSelectorsBtn">Re-test Selectors</button>
+                    <div class="toolbar">
+                      <button type="submit" class="btn btn-secondary">Save Source</button>
+                      <button type="button" class="btn btn-primary" id="saveAndRunBtn">Save &amp; Run Now</button>
+                    </div>
+                  </div>
+                </form>
+
+                <div style="margin-top:16px;">
+                  <h3 style="margin:0 0 8px; font-size:14px;">Preview Extracted Records (up to 10)</h3>
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>Title</th><th>Price</th><th>Availability</th><th>URL</th></tr>
+                      </thead>
+                      <tbody id="azPreviewBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CRAWL SOURCES -->
+          <section id="tab-sources" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Configured Crawl Sources</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Source</th>
+                      <th>Engine / Mode</th>
+                      <th>Schedule</th>
+                      <th>Health / Fingerprint</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sourcesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCHEDULER -->
+          <section id="tab-scheduler" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Crawler Scheduler</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Preset / Interval</th>
+                      <th>State</th>
+                      <th>Next Execution</th>
+                      <th>Concurrent</th>
+                      <th>Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="schedulerTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIVE CRAWL MONITOR -->
+          <section id="tab-live" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Live Crawl Monitor</h3>
+                <div class="toolbar">
+                  <select id="liveRunSelect"></select>
+                  <button class="btn btn-danger hidden" id="cancelLiveRunBtn" type="button">Cancel Run</button>
+                  <button class="btn btn-primary hidden" id="viewRunDatasetBtn" type="button">View Dataset</button>
+                </div>
+              </div>
+              <div class="metrics-strip">
+                <div class="metric-cell">
+                  <div class="metric-label">Status</div>
+                  <div class="metric-value" id="liveStatus" style="font-size:16px;">-</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Pages Completed</div>
+                  <div class="metric-value" id="livePages">0</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Extracted / Valid</div>
+                  <div class="metric-value" id="liveItems">0 / 0</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Duplicates / Errors</div>
+                  <div class="metric-value" id="liveDupErr">0 / 0</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Elapsed</div>
+                  <div class="metric-value" id="liveElapsed">-</div>
+                </div>
+              </div>
+              <div class="muted" id="liveCurrentUrl" style="margin-bottom:10px;">Current URL: -</div>
+              <div class="log-console" id="liveLogsBox">Select a run to inspect live execution logs.</div>
+            </div>
+          </section>
+
+          <!-- RUN HISTORY -->
+          <section id="tab-runs" class="tab-panel hidden">
             <div class="panel">
               <div class="panel-header">
                 <h3>Run History</h3>
+                <select id="runsStatusFilter">
+                  <option value="">All statuses</option>
+                  <option value="completed">completed</option>
+                  <option value="partially_completed">partially_completed</option>
+                  <option value="running">running</option>
+                  <option value="queued">queued</option>
+                  <option value="blocked">blocked</option>
+                  <option value="failed">failed</option>
+                  <option value="cancelled">cancelled</option>
+                </select>
               </div>
               <div class="table-wrap">
                 <table>
@@ -210,11 +400,11 @@
                       <th>Pages</th>
                       <th>Valid / Total</th>
                       <th>Dedup</th>
-                      <th>Anomalies</th>
+                      <th>Anom</th>
                       <th>Changes</th>
                       <th>Bandwidth</th>
                       <th>Duration</th>
-                      <th>Layout Drift</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody id="runsTableBody"></tbody>
@@ -230,104 +420,24 @@
             </div>
           </section>
 
-          <!-- TAB: SOURCES -->
-          <section id="tab-sources" class="tab-panel hidden">
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Add Crawl Source</h3>
-              </div>
-              <form id="sourceForm" class="form-grid">
-                <label class="field">
-                  <span>Source Name</span>
-                  <input type="text" id="srcName" placeholder="e.g. Target Catalog" required />
-                </label>
-                <label class="field">
-                  <span>Base URL</span>
-                  <input type="url" id="srcBaseUrl" placeholder="https://example.com/catalog" required />
-                </label>
-                <label class="field">
-                  <span>Engine</span>
-                  <select id="srcEngine">
-                    <option value="static">static (httpx + BeautifulSoup)</option>
-                    <option value="playwright">playwright (headless Chromium)</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span>Item CSS Selector</span>
-                  <input type="text" id="srcItemSelector" placeholder="CSS selector for each item card" required />
-                </label>
-                <label class="field">
-                  <span>Pagination Selector (optional)</span>
-                  <input type="text" id="srcPaginationSelector" placeholder="CSS selector for next-page link" />
-                </label>
-                <label class="field">
-                  <span>Max Pages</span>
-                  <input type="number" id="srcMaxPages" value="2" min="1" max="50" />
-                </label>
-                <label class="field">
-                  <span>Schedule (minutes, 0=manual)</span>
-                  <input type="number" id="srcSchedule" value="60" min="0" />
-                </label>
-                <label class="field">
-                  <span>Throttle (seconds)</span>
-                  <input type="number" id="srcThrottle" value="1.5" min="0" step="0.5" />
-                </label>
-                <label class="field span-2">
-                  <span>Field Selectors (JSON with fallback arrays)</span>
-                  <textarea id="srcFieldSelectors" rows="3" placeholder='{"title": ["h2 a"], "price": [".price"], "url": ["h2 a::attr(href)"]}' required></textarea>
-                </label>
-                <div class="form-actions span-2">
-                  <label class="checkbox-label">
-                    <input type="checkbox" id="srcRobots" checked /> Respect robots.txt
-                  </label>
-                  <button type="submit" class="btn btn-primary">Save source</button>
-                </div>
-              </form>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Configured Sources</h3>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Source</th>
-                      <th>Engine</th>
-                      <th>Schedule</th>
-                      <th>Robots</th>
-                      <th>DOM Fingerprint</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="sourcesTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- TAB: ITEMS -->
+          <!-- EXTRACTED DATASETS -->
           <section id="tab-items" class="tab-panel hidden">
             <div class="panel">
               <div class="panel-header">
-                <h3>Enriched Dataset</h3>
+                <h3>Extracted Datasets</h3>
                 <div class="toolbar">
                   <button class="btn btn-primary" id="exportCsvBtn" type="button">Export CSV</button>
                   <button class="btn btn-secondary" id="exportJsonBtn" type="button">Export JSON</button>
                 </div>
               </div>
               <div class="toolbar filter-bar">
-                <select id="itemSourceFilter">
-                  <option value="">All sources</option>
-                </select>
-                <input type="text" id="itemSearch" placeholder="Search title or description..." />
-                <input type="number" id="itemMinPrice" placeholder="Min price" step="0.01" />
-                <input type="number" id="itemMaxPrice" placeholder="Max price" step="0.01" />
-                <label class="checkbox-label">
-                  <input type="checkbox" id="itemAnomalyOnly" /> Anomalies only
-                </label>
+                <select id="itemSourceFilter"><option value="">All sources</option></select>
+                <input type="number" id="itemRunFilter" placeholder="Run ID" style="width:95px;" />
+                <input type="text" id="itemSearch" placeholder="Search title/description..." />
+                <input type="number" id="itemMinPrice" placeholder="Min price" step="0.01" style="width:105px;" />
+                <input type="number" id="itemMaxPrice" placeholder="Max price" step="0.01" style="width:105px;" />
+                <label class="checkbox-label"><input type="checkbox" id="itemLatestOnly" /> Latest snapshot</label>
+                <label class="checkbox-label"><input type="checkbox" id="itemAnomalyOnly" /> Anomalies only</label>
                 <button class="btn btn-secondary" id="filterItemsBtn" type="button">Filter</button>
               </div>
               <div class="table-wrap">
@@ -338,6 +448,7 @@
                       <th>Title</th>
                       <th>Price</th>
                       <th>Currency</th>
+                      <th>Availability</th>
                       <th>Validation</th>
                       <th>Anomaly</th>
                       <th>Extracted</th>
@@ -356,23 +467,24 @@
             </div>
           </section>
 
-          <!-- TAB: CHANGES -->
+          <!-- CHANGE DETECTION -->
           <section id="tab-changes" class="tab-panel hidden">
             <div class="panel">
               <div class="panel-header">
-                <h3>Change Detection Events</h3>
+                <h3>Change Detection</h3>
                 <div class="toolbar">
-                  <select id="changeSourceFilter">
-                    <option value="">All sources</option>
-                  </select>
+                  <select id="changeSourceFilter"><option value="">All sources</option></select>
                   <select id="changeTypeFilter">
                     <option value="">All change types</option>
                     <option value="new">new</option>
                     <option value="removed">removed</option>
                     <option value="price_changed">price_changed</option>
                     <option value="content_changed">content_changed</option>
+                    <option value="availability_changed">availability_changed</option>
                     <option value="layout_drift">layout_drift</option>
                   </select>
+                  <button class="btn btn-secondary" id="exportChangesCsvBtn" type="button">Export CSV</button>
+                  <button class="btn btn-secondary" id="exportChangesJsonBtn" type="button">Export JSON</button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -385,7 +497,7 @@
                       <th>Field</th>
                       <th>Previous</th>
                       <th>Current</th>
-                      <th>Delta / Similarity</th>
+                      <th>Delta / Sim</th>
                     </tr>
                   </thead>
                   <tbody id="changesTableBody"></tbody>
@@ -401,56 +513,80 @@
             </div>
           </section>
 
-          <!-- TAB: INFRA -->
-          <section id="tab-infra" class="tab-panel hidden">
-            <div class="split-grid">
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>Proxy Pool Health</h3>
-                </div>
-                <form id="proxyForm" class="toolbar filter-bar">
-                  <input type="text" id="proxyLabel" placeholder="Label (e.g. US-East-1)" required />
-                  <input type="url" id="proxyUrl" placeholder="http://user:pass@host:port" required />
-                  <button type="submit" class="btn btn-primary">Add proxy</button>
-                </form>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Label</th>
-                        <th>Health</th>
-                        <th>Latency</th>
-                        <th>OK / Fail</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody id="proxiesTableBody"></tbody>
-                  </table>
-                </div>
+          <!-- DATA QUALITY -->
+          <section id="tab-quality" class="tab-panel hidden">
+            <div class="metrics-strip">
+              <div class="metric-cell"><div class="metric-label">Total Records</div><div class="metric-value" id="qTotal">0</div></div>
+              <div class="metric-cell"><div class="metric-label">Valid Rate</div><div class="metric-value" id="qValidRate">0%</div></div>
+              <div class="metric-cell"><div class="metric-label">Invalid</div><div class="metric-value" id="qInvalid">0</div></div>
+              <div class="metric-cell"><div class="metric-label">Duplicates</div><div class="metric-value" id="qDuplicates">0</div></div>
+              <div class="metric-cell"><div class="metric-label">Anomalies</div><div class="metric-value" id="qAnomalies">0</div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Flagged Records (Invalid &amp; Anomalous)</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>ID</th><th>Title</th><th>Raw Price</th><th>Validation Errors</th><th>Anomaly Reason</th></tr>
+                  </thead>
+                  <tbody id="qualityTableBody"></tbody>
+                </table>
               </div>
+            </div>
+          </section>
 
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>API Keys</h3>
+          <!-- PROXY HEALTH -->
+          <section id="tab-proxies" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header"><h3>Proxy Pool Health</h3></div>
+              <form id="proxyForm" class="toolbar filter-bar">
+                <input type="text" id="proxyLabel" placeholder="Label (e.g. US-East-1)" required />
+                <input type="url" id="proxyUrl" placeholder="http://user:pass@host:port" required />
+                <button type="submit" class="btn btn-primary">Add proxy</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Label</th><th>Endpoint (Masked)</th><th>Health</th><th>Latency</th><th>OK / Fail</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="proxiesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- API KEYS -->
+          <section id="tab-apikeys" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header"><h3>API Keys</h3></div>
+              <form id="apiKeyForm" class="toolbar filter-bar">
+                <input type="text" id="apiKeyName" placeholder="Key name (e.g. BI Pipeline)" required />
+                <button type="submit" class="btn btn-primary">Generate key</button>
+              </form>
+              <div id="newKeyBanner" class="notice hidden"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Prefix</th><th>Status</th><th>Last Used</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="apiKeysTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section id="tab-settings" class="tab-panel hidden">
+            <div class="panel">
+              <div class="panel-header"><h3>Platform Settings</h3></div>
+              <div class="stack" style="max-width:480px;">
+                <div class="toolbar">
+                  <span>Appearance Theme:</span>
+                  <button class="btn btn-secondary" id="settingsThemeBtn" type="button">Toggle Dark / Light</button>
                 </div>
-                <form id="apiKeyForm" class="toolbar filter-bar">
-                  <input type="text" id="apiKeyName" placeholder="Key name (e.g. BI Pipeline)" required />
-                  <button type="submit" class="btn btn-primary">Generate key</button>
-                </form>
-                <div id="newKeyBanner" class="notice hidden"></div>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Prefix</th>
-                        <th>Status</th>
-                        <th>Last Used</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="apiKeysTableBody"></tbody>
-                  </table>
+                <div class="toolbar">
+                  <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">Swagger UI (/docs)</a>
+                  <a href="/redoc" target="_blank" rel="noopener" class="btn btn-secondary">ReDoc (/redoc)</a>
                 </div>
               </div>
             </div>

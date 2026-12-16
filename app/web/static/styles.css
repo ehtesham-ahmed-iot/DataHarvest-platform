@@ -18,6 +18,26 @@
   --info-bg: rgba(59, 130, 246, 0.15);
 }
 
+body.light-theme {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #d0d7de;
+  --border-subtle: #e5e9f0;
+  --text: #1f2328;
+  --muted: #57606a;
+  --primary: #0969da;
+  --primary-hover: #0550ae;
+  --ok: #1a7f37;
+  --ok-bg: #dafbe1;
+  --warn: #9a6700;
+  --warn-bg: #fff8c5;
+  --bad: #cf222e;
+  --bad-bg: #ffebe9;
+  --info: #0969da;
+  --info-bg: #ddf4ff;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -30,7 +50,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-code, pre, .notice {
+code, pre, .log-console {
+  background: #05070b;
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  max-height: 320px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.error-notice {
+  background: var(--bad-bg);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--bad);
+}
+
+.notice {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -495,6 +535,26 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
   gap: 16px;
+}
+
+.log-console {
+  background: #05070b;
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  max-height: 320px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.error-notice {
+  background: var(--bad-bg);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--bad);
 }
 
 .notice {
