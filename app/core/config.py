@@ -38,6 +38,7 @@ class Settings(BaseSettings):
 
     price_anomaly_pct_threshold: float = 50.0
     dedup_similarity_threshold: float = 0.92
+    cors_origins: list[str] = ["*"]
 
 
 @lru_cache

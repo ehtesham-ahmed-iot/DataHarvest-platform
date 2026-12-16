@@ -1,5 +1,14 @@
 const TOKEN_KEY = "dh_access_token";
 const THEME_KEY = "dh_theme";
+const API_BASE_KEY = "dh_api_base";
+
+function getApiBase() {
+  return (localStorage.getItem(API_BASE_KEY) || "").replace(/\/+$/, "");
+}
+
+function apiUrl(path) {
+  return `${getApiBase()}${path}`;
+}
 
 const state = {
   runsPage: 1,
@@ -48,7 +57,7 @@ async function apiFetch(path, options = {}) {
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const resp = await fetch(path, { ...options, headers });
+  const resp = await fetch(apiUrl(path), { ...options, headers });
   if (resp.status === 401) {
     localStorage.removeItem(TOKEN_KEY);
     showLogin();
@@ -661,8 +670,11 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = document.getElementById("loginError");
   errEl.classList.add("hidden");
+  const apiBaseVal = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
+  if (apiBaseVal) localStorage.setItem(API_BASE_KEY, apiBaseVal);
+  else localStorage.removeItem(API_BASE_KEY);
   const uname = document.getElementById("loginUsername").value.trim();
-  const resp = await fetch("/api/v1/auth/token", {
+  const resp = await fetch(apiUrl("/api/v1/auth/token"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: uname, password: document.getElementById("loginPassword").value }),
@@ -801,6 +813,7 @@ document.getElementById("exportJsonBtn").addEventListener("click", () => downloa
 document.getElementById("exportChangesCsvBtn").addEventListener("click", () => downloadExport("/api/v1/exports/changes", "dataharvest_changes", "csv"));
 document.getElementById("exportChangesJsonBtn").addEventListener("click", () => downloadExport("/api/v1/exports/changes", "dataharvest_changes", "json"));
 
+document.getElementById("apiBaseInput").value = getApiBase();
 applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 if (getToken()) showDashboard();
 else showLogin();
