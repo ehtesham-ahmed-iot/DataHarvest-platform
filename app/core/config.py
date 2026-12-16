@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     playwright_pool_size: int = 3
     playwright_timeout_ms: int = 30000
     respect_robots_txt: bool = True
+    enable_ssrf_protection: bool = True
+    max_response_bytes: int = 10 * 1024 * 1024
+    max_crawl_retries: int = 2
+    login_rate_limit_attempts: int = 10
+    login_rate_limit_window_seconds: int = 60
 
     price_anomaly_pct_threshold: float = 50.0
     dedup_similarity_threshold: float = 0.92
