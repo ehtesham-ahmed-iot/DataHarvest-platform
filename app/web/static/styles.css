@@ -118,28 +118,31 @@ a { color: var(--info); }
 
 .nav-item {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
-  padding: 9px 12px;
-  border: none;
-  border-radius: 7px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text);
 }
 
 .nav-item.active {
-  background: var(--surface-2);
-  color: #ffffff;
+  background: rgba(56, 189, 248, 0.09);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 /* Sidebar Auth Card */
@@ -271,25 +274,27 @@ a { color: var(--info); }
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
-/* Metrics Strip */
+/* Metrics Cards */
 .metrics-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
   margin-bottom: 18px;
-  overflow: hidden;
 }
 
 .metric-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 14px 16px;
-  border-right: 1px solid var(--border);
 }
-.metric-cell:last-child { border-right: none; }
 
-.metric-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-.metric-value { font-size: 24px; font-weight: 600; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.metric-label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.metric-value { font-size: 22px; font-weight: 600; margin: 4px 0; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #38bdf8; }
+.metric-cell:nth-child(2) .metric-value { color: var(--ok); }
+.metric-cell:nth-child(3) .metric-value { color: #f8fafc; }
+.metric-cell:nth-child(4) .metric-value { color: var(--warn); }
+.metric-cell:nth-child(5) .metric-value { color: var(--ok); }
 .metric-sub { font-size: 12px; color: var(--muted); }
 
 /* Panels */
