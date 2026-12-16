@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.crawler.engine import CrawlEngine, CrawlSourceConfig
+from app.crawler.engine import CrawlEngine, CrawlSessionResult, CrawlSourceConfig
 from app.db.models import ChangeEvent, CrawlRun, CrawlSource, CrawledItem, ProxyEndpoint
 from app.quality.anomaly import detect_anomalies
 from app.quality.change_detection import detect_run_changes
@@ -40,10 +40,20 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
         db.commit()
         db.refresh(run)
 
+    if run.cancel_requested:
+        run.status = "cancelled"
+        run.finished_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(run)
+        return run
+
     proxy = _pick_healthy_proxy(db)
     run.proxy_id = proxy.id if proxy else None
     run.status = "running"
     run.started_at = datetime.now(timezone.utc)
+    run.execution_logs = [
+        {"timestamp": datetime.now(timezone.utc).isoformat(), "level": "INFO", "message": f"Starting {source.engine} crawl for {source.name}"}
+    ]
     db.commit()
 
     start_mono = time.monotonic()
@@ -79,6 +89,7 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
             base_url=source.base_url,
             start_urls=source.start_urls or [source.base_url],
             engine=source.engine,
+            extraction_mode=source.extraction_mode,
             item_selector=source.item_selector,
             field_selectors=source.field_selectors,
             pagination_selector=source.pagination_selector,
@@ -86,17 +97,40 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
             throttle_seconds=source.throttle_seconds,
             respect_robots_txt=source.respect_robots_txt,
         )
-        session_res = asyncio.run(engine.run(cfg, proxy_url=proxy.url if proxy else None))
 
-        if session_res.pages_crawled == 0 and session_res.errors:
-            raise RuntimeError("; ".join(session_res.errors))
+        def _on_progress(curr_url: str, res: CrawlSessionResult) -> None:
+            run.current_url = curr_url
+            run.pages_crawled = res.pages_crawled
+            run.bytes_downloaded = res.bytes_downloaded
+            run.items_extracted = len(res.raw_items)
+            run.error_count = len(res.errors)
+            run.execution_logs = res.logs[-100:]
+            db.commit()
 
-        enriched = [enrich_raw_item(raw) for raw in session_res.raw_items]
-        dup_count = deduplicate_items(enriched, similarity_threshold=settings.dedup_similarity_threshold)
+        def _should_cancel() -> bool:
+            db.refresh(run)
+            return bool(run.cancel_requested)
+
+        session_res = asyncio.run(
+            engine.run(
+                cfg,
+                proxy_url=proxy.url if proxy else None,
+                on_progress=_on_progress,
+                should_cancel=_should_cancel,
+            )
+        )
+
+        quality_rules = source.quality_rules or {}
+        req_fields = quality_rules.get("required_fields") or ["title"]
+        dedup_thresh = float(quality_rules.get("dedup_similarity_threshold", settings.dedup_similarity_threshold))
+        anom_thresh = float(quality_rules.get("price_anomaly_pct_threshold", settings.price_anomaly_pct_threshold))
+
+        enriched = [enrich_raw_item(raw, required_fields=req_fields) for raw in session_res.raw_items]
+        dup_count = deduplicate_items(enriched, similarity_threshold=dedup_thresh)
         anomaly_count = detect_anomalies(
             enriched,
             historical_prices=historical_prices,
-            pct_threshold=settings.price_anomaly_pct_threshold,
+            pct_threshold=anom_thresh,
         )
 
         db_items: list[CrawledItem] = []
@@ -108,10 +142,14 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
                 content_hash=item.content_hash,
                 title=item.title,
                 url=item.url,
+                source_page_url=item.source_page_url,
+                image_url=item.image_url,
+                availability=item.availability,
                 price_amount=item.price_amount,
                 currency=item.currency,
                 raw_price=item.raw_price,
                 description=item.description,
+                raw_data=item.raw_data,
                 extra_data=item.extra_data,
                 is_valid=item.is_valid,
                 validation_errors=item.validation_errors or None,
@@ -123,18 +161,40 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
             db_items.append(db_item)
         db.flush()
 
-        # Link duplicate_of_id to actual DB primary keys
         for idx, item in enumerate(enriched):
             if item.is_duplicate and item.duplicate_of_index is not None:
                 db_items[idx].duplicate_of_id = db_items[item.duplicate_of_index].id
 
-        detected_changes = detect_run_changes(
-            current_items=db_items,
-            previous_items=previous_items,
-            current_fingerprint=session_res.dom_fingerprint,
-            previous_fingerprint=source.last_dom_fingerprint,
-        )
+        # Determine accurate run status
+        if session_res.cancelled:
+            final_status = "cancelled"
+        elif session_res.pages_crawled == 0 and session_res.blocked_urls:
+            final_status = "blocked"
+        elif session_res.pages_crawled == 0 and session_res.errors:
+            final_status = "failed"
+        elif session_res.errors or session_res.blocked_urls:
+            final_status = "partially_completed"
+        else:
+            final_status = "completed"
+
+        is_partial_or_failed = final_status != "completed"
+
+        detected_changes = []
+        if final_status in {"completed", "partially_completed"}:
+            detected_changes = detect_run_changes(
+                current_items=db_items,
+                previous_items=previous_items,
+                current_fingerprint=session_res.dom_fingerprint,
+                previous_fingerprint=source.last_dom_fingerprint,
+                is_partial_or_failed=is_partial_or_failed,
+                source_base_url=source.base_url,
+            )
+
         layout_drift = any(c.change_type == "layout_drift" for c in detected_changes)
+        if session_res.pages_crawled > 0 and len(enriched) == 0 and previous_items:
+            source.layout_broken = True
+        elif len(enriched) > 0:
+            source.layout_broken = False
 
         for change in detected_changes:
             db.add(
@@ -143,6 +203,7 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
                     run_id=run.id,
                     previous_run_id=previous_run.id if previous_run else None,
                     item_key=change.item_key,
+                    source_url=change.source_url,
                     change_type=change.change_type,
                     field_name=change.field_name,
                     old_value=change.old_value,
@@ -154,7 +215,8 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
             )
 
         now = datetime.now(timezone.utc)
-        run.status = "completed"
+        run.status = final_status
+        run.current_url = None
         run.finished_at = now
         run.duration_ms = int((time.monotonic() - start_mono) * 1000)
         run.pages_crawled = session_res.pages_crawled
@@ -164,22 +226,24 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
         run.items_deduplicated = dup_count
         run.anomalies_detected = anomaly_count
         run.changes_detected = len(detected_changes)
+        run.error_count = len(session_res.errors)
         run.dom_fingerprint = session_res.dom_fingerprint
         run.layout_drift_detected = layout_drift
-        if session_res.errors or session_res.blocked_urls:
-            notes = []
-            if session_res.blocked_urls:
-                notes.append(f"Blocked by robots.txt: {len(session_res.blocked_urls)} URL(s)")
-            if session_res.errors:
-                notes.append("; ".join(session_res.errors[:3]))
-            run.error_message = " | ".join(notes)
+        run.execution_logs = session_res.logs[-100:]
+
+        notes = []
+        if session_res.blocked_urls:
+            notes.append(f"Blocked: {len(session_res.blocked_urls)} URL(s)")
+        if session_res.errors:
+            notes.append("; ".join(session_res.errors[:3]))
+        run.error_message = " | ".join(notes) if notes else None
 
         if session_res.dom_fingerprint:
             source.last_dom_fingerprint = session_res.dom_fingerprint
         if source.schedule_minutes > 0:
             source.next_run_at = now + timedelta(minutes=source.schedule_minutes)
 
-        if proxy is not None:
+        if proxy is not None and final_status in {"completed", "partially_completed"}:
             proxy.success_count += 1
 
         db.commit()
@@ -187,15 +251,27 @@ def execute_crawl_run(db: Session, source_id: int, run_id: int | None = None) ->
         return run
 
     except Exception as exc:
-        run.status = "failed"
-        run.finished_at = datetime.now(timezone.utc)
-        run.duration_ms = int((time.monotonic() - start_mono) * 1000)
-        run.error_message = str(exc)[:2000]
+        db.rollback()
+        run = db.get(CrawlRun, run.id)
+        if run is not None:
+            run.status = "failed"
+            run.current_url = None
+            run.finished_at = datetime.now(timezone.utc)
+            run.duration_ms = int((time.monotonic() - start_mono) * 1000)
+            run.error_count = (run.error_count or 0) + 1
+            run.error_message = str(exc)[:2000]
+            logs = list(run.execution_logs or [])
+            logs.append({"timestamp": datetime.now(timezone.utc).isoformat(), "level": "ERROR", "message": str(exc)})
+            run.execution_logs = logs[-100:]
         if proxy is not None:
-            proxy.failure_count += 1
-            proxy.last_error = str(exc)[:500]
-        if source.schedule_minutes > 0:
-            source.next_run_at = datetime.now(timezone.utc) + timedelta(minutes=source.schedule_minutes)
+            p = db.get(ProxyEndpoint, proxy.id)
+            if p is not None:
+                p.failure_count += 1
+                p.last_error = str(exc)[:500]
+        src = db.get(CrawlSource, source_id)
+        if src is not None and src.schedule_minutes > 0:
+            src.next_run_at = datetime.now(timezone.utc) + timedelta(minutes=src.schedule_minutes)
         db.commit()
-        db.refresh(run)
+        if run is not None:
+            db.refresh(run)
         return run

@@ -35,6 +35,12 @@ def _select_value(container: Tag, selector_expr: str) -> str | None:
             val = " ".join(val)
         return val.strip() if isinstance(val, str) and val.strip() else None
 
+    if target.name == "img":
+        for img_attr in ("src", "data-src"):
+            val = target.get(img_attr)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+
     text = target.get_text(" ", strip=True)
     return text if text else None
 
@@ -67,9 +73,15 @@ class HtmlExtractor:
         item_selector: str,
         field_selectors: dict[str, list[str]],
         pagination_selector: str | None = None,
+        extraction_mode: str = "listing",
     ) -> ExtractionOutput:
         soup = BeautifulSoup(html, "lxml")
-        containers = soup.select(item_selector)
+        if extraction_mode == "single_page":
+            containers = soup.select(item_selector) if item_selector and item_selector != ":root" else [soup]
+            if not containers:
+                containers = [soup]
+        else:
+            containers = soup.select(item_selector)
         fingerprint = compute_dom_fingerprint(containers)
 
         extracted: list[dict[str, Any]] = []

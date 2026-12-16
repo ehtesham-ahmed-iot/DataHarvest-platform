@@ -4,6 +4,8 @@ from typing import Any
 
 from playwright.async_api import Browser, BrowserContext, Playwright, async_playwright
 
+from app.core.ssrf import SSRFError, is_safe_url_for_browser, validate_public_url
+
 
 @dataclass
 class RenderedPage:
@@ -22,11 +24,15 @@ class PlaywrightBrowserPool:
         timeout_ms: int = 30000,
         user_agent: str = "DataHarvestBot/1.0",
         block_heavy_assets: bool = True,
+        allow_private_urls: bool = False,
+        max_response_bytes: int = 10 * 1024 * 1024,
     ) -> None:
         self.pool_size = max(1, pool_size)
         self.timeout_ms = timeout_ms
         self.user_agent = user_agent
         self.block_heavy_assets = block_heavy_assets
+        self.allow_private_urls = allow_private_urls
+        self.max_response_bytes = max_response_bytes
         self._semaphore = asyncio.Semaphore(self.pool_size)
         self._playwright: Playwright | None = None
         self._browser: Browser | None = None
@@ -51,6 +57,8 @@ class PlaywrightBrowserPool:
         if self._browser is None:
             raise RuntimeError("PlaywrightBrowserPool must be entered via 'async with'")
 
+        validate_public_url(url, allow_private=self.allow_private_urls)
+
         async with self._semaphore:
             context_kwargs: dict[str, Any] = {
                 "user_agent": self.user_agent,
@@ -66,14 +74,19 @@ class PlaywrightBrowserPool:
                 page = await context.new_page()
                 page.set_default_timeout(self.timeout_ms)
 
-                if self.block_heavy_assets:
-                    async def _route_handler(route):
-                        if route.request.resource_type in {"image", "media", "font"}:
-                            await route.abort()
-                        else:
-                            await route.continue_()
+                async def _route_handler(route):
+                    req_url = route.request.url
+                    if req_url.startswith(("http://", "https://")) and not is_safe_url_for_browser(
+                        req_url, allow_private=self.allow_private_urls
+                    ):
+                        await route.abort("accessdenied")
+                        return
+                    if self.block_heavy_assets and route.request.resource_type in {"image", "media", "font"}:
+                        await route.abort()
+                        return
+                    await route.continue_()
 
-                    await page.route("**/*", _route_handler)
+                await page.route("**/*", _route_handler)
 
                 def _on_response(response):
                     nonlocal total_bytes
@@ -88,11 +101,18 @@ class PlaywrightBrowserPool:
                 response = await page.goto(url, wait_until="networkidle")
                 if response is not None:
                     status_code = response.status
+                final_url = page.url
+                if final_url.startswith(("http://", "https://")):
+                    if not is_safe_url_for_browser(final_url, allow_private=self.allow_private_urls):
+                        raise SSRFError(f"Redirected to blocked destination: {final_url}")
+
                 html = await page.content()
+                if len(html.encode("utf-8")) > self.max_response_bytes:
+                    html = html[: self.max_response_bytes]
                 if total_bytes == 0:
                     total_bytes = len(html.encode("utf-8"))
                 return RenderedPage(
-                    url=page.url,
+                    url=final_url,
                     html=html,
                     status_code=status_code,
                     bytes_downloaded=total_bytes,
