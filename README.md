@@ -24,8 +24,9 @@ flowchart LR
 ```
 
 Detailed documentation:
-- [Architecture & Data Model](docs/ARCHITECTURE.md)
+- [Architecture, ER Diagram & Workflow](docs/ARCHITECTURE.md)
 - [REST API Reference](docs/API.md) (plus interactive Swagger UI at `/docs` when running)
+- [Internship Submission Guide, Demo, Limitations & Presentation Outline](docs/INTERNSHIP_SUBMISSION.md)
 
 ## Key Capabilities
 
@@ -52,8 +53,8 @@ docker compose up --build
 Executed inside the `capstonproject2-web` container (`Python 3.11.18`):
 
 - **Automated Test Suite** (`docker compose run --rm --no-deps web pytest -v`):
-  - **7 passed, 0 failed in 1.46s**
-  - Covers HTML fallback selector extraction & pagination, US/EU price parsing, URL canonicalization, exact + fuzzy deduplication, historical price anomaly detection, run-to-run change & layout drift detection, JWT + API key authentication, paginated filtering, and CSV export.
+  - **21 passed, 0 failed in 1.55s**
+  - Covers HTML fallback selector extraction & pagination, US/EU price parsing, URL canonicalization, exact + fuzzy deduplication, historical price anomaly detection, run-to-run change & layout drift detection, false-removal prevention on partial crawls, SSRF blocking, login rate limiting, proxy credential masking, CSV formula injection protection, JWT + API key authentication, paginated filtering, and CSV export.
 
 - **Pipeline Throughput Benchmark** (500 HTML product cards extracted, enriched, deduplicated, and diffed):
   - `HtmlExtractor.extract` (500 nodes, 3 fields): `178.28 ms`

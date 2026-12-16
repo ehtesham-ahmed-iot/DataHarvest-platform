@@ -31,3 +31,16 @@ def test_detect_run_changes_new_removed_price_content_and_layout():
     assert by_type["price_changed"].price_pct_change == 25.0
     assert "content_changed" in by_type
     assert by_type["content_changed"].similarity_score is not None
+
+
+def test_partial_crawl_prevents_false_removals():
+    prev_1 = enrich_raw_item({"title": "Widget A", "price": "$10.00", "url": "https://x.test/a"})
+    prev_2 = enrich_raw_item({"title": "Widget B", "price": "$20.00", "url": "https://x.test/b"})
+    curr_1 = enrich_raw_item({"title": "Widget A", "price": "$10.00", "url": "https://x.test/a"})
+
+    changes = detect_run_changes(
+        current_items=[curr_1],
+        previous_items=[prev_1, prev_2],
+        is_partial_or_failed=True,
+    )
+    assert all(c.change_type != "removed" for c in changes)
