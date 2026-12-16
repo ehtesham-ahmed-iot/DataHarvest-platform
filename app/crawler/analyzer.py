@@ -406,7 +406,11 @@ async def analyze_website(
         preview_items[0].setdefault("description", meta_tags.get("og:description") or meta_tags.get("description"))
         preview_items[0].setdefault("image_url", meta_tags.get("og:image"))
 
-    detected_fields = sorted({k for it in preview_items for k, v in it.items() if v is not None and not k.startswith("_")})
+    detected_fields = [
+        k
+        for k in field_sels.keys()
+        if any(it.get(k) is not None for it in preview_items)
+    ]
 
     return AnalyzeResult(
         url=validated_url,
