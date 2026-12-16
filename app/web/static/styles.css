@@ -251,6 +251,14 @@ a { color: var(--info); }
 
 .input-pill input::placeholder { color: #64748b; }
 
+.input-pill input:-webkit-autofill,
+.input-pill input:-webkit-autofill:hover,
+.input-pill input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0b0f17 inset;
+  -webkit-text-fill-color: #f1f5f9;
+  caret-color: #f1f5f9;
+}
+
 .icon-btn {
   background: none;
   border: none;

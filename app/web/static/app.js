@@ -681,6 +681,12 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   if (apiBaseVal) localStorage.setItem(API_BASE_KEY, apiBaseVal);
   else localStorage.removeItem(API_BASE_KEY);
   syncDocsLinks();
+
+  if (window.location.hostname.endsWith("vercel.app") && !getApiBase()) {
+    errEl.textContent = "Enter your FastAPI Backend URL in the API URL field (Vercel hosts the frontend only).";
+    errEl.classList.remove("hidden");
+    return;
+  }
   const uname = document.getElementById("loginUsername").value.trim();
   const resp = await fetch(apiUrl("/api/v1/auth/token"), {
     method: "POST",
