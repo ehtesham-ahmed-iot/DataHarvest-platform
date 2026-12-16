@@ -607,16 +607,23 @@ async function runAnalyze(useCustom = false) {
       );
     }
 
+    const previewHead = document.getElementById("azPreviewHead");
     const previewBody = document.getElementById("azPreviewBody");
+    const cols = data.detected_fields.length ? data.detected_fields : ["title", "price", "availability", "url"];
+    previewHead.innerHTML = `<tr>${cols.map((c) => `<th>${c.replace(/_/g, " ")}</th>`).join("")}</tr>`;
     previewBody.innerHTML = "";
     for (const p of data.preview_items) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${p.title || "-"}</td>
-        <td>${p.price || "-"}</td>
-        <td>${p.availability || "-"}</td>
-        <td>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">link</a>` : "-"}</td>
-      `;
+      tr.innerHTML = cols
+        .map((c) => {
+          const v = p[c];
+          if (!v) return "<td>-</td>";
+          if ((c === "url" || c === "link" || c === "image_url") && String(v).startsWith("http")) {
+            return `<td><a href="${v}" target="_blank" rel="noopener">link</a></td>`;
+          }
+          return `<td>${v}</td>`;
+        })
+        .join("");
       previewBody.appendChild(tr);
     }
     showToast(`Analyzed ${data.final_url}: ${data.preview_items.length} preview records`);
