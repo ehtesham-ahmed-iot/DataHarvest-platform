@@ -40,13 +40,20 @@ async function apiFetch(path, options = {}) {
 
 function showLogin() {
   stopAutoRefresh();
-  document.getElementById("loginView").classList.remove("hidden");
-  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("sidebarLoginBox").classList.remove("hidden");
+  document.getElementById("sidebarUserBox").classList.add("hidden");
+  document.getElementById("unauthBanner").classList.remove("hidden");
+  document.getElementById("authedContent").classList.add("hidden");
+  document.querySelectorAll(".auth-only").forEach((el) => el.classList.add("hidden"));
+  document.getElementById("lastUpdated").textContent = "Not signed in";
 }
 
 function showDashboard() {
-  document.getElementById("loginView").classList.add("hidden");
-  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("sidebarLoginBox").classList.add("hidden");
+  document.getElementById("sidebarUserBox").classList.remove("hidden");
+  document.getElementById("unauthBanner").classList.add("hidden");
+  document.getElementById("authedContent").classList.remove("hidden");
+  document.querySelectorAll(".auth-only").forEach((el) => el.classList.remove("hidden"));
   loadAll();
 }
 
