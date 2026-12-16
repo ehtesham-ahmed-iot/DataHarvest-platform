@@ -655,7 +655,8 @@ async function saveAnalyzedSource(runImmediately = false) {
   showToast(`Saved "${data.name}"`);
   await loadAll();
   if (runImmediately) {
-    await window.triggerRun(data.id, false);
+    const useInline = getApiBase().includes("onrender.com");
+    await window.triggerRun(data.id, useInline);
   } else {
     switchTab("sources");
   }
