@@ -3,22 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataHarvest — Crawler Operations Console</title>
+  <title>DataHarvest — Web Extraction &amp; Quality Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <div id="loginView" class="login-shell">
     <div class="login-card">
       <div class="login-brand">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-          <path d="M2 17l10 5 10-5"></path>
-          <path d="M2 12l10 5 10-5"></path>
-        </svg>
+        <span class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
         <span>DataHarvest</span>
       </div>
-      <h1>Operator Sign In</h1>
-      <p class="muted">Sign in to manage crawl schedules, inspect quality runs, and export datasets.</p>
+      <h1>Sign in to Operations Console</h1>
+      <p class="muted">Manage scheduled crawls, monitor change detection, and export validated datasets.</p>
       <form id="loginForm" class="stack">
         <label class="field">
           <span>Username</span>
@@ -26,29 +31,35 @@
         </label>
         <label class="field">
           <span>Password</span>
-          <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+          <input type="password" id="loginPassword" placeholder="Enter operator password" autocomplete="current-password" required />
         </label>
         <button type="submit" class="btn btn-primary btn-full">Sign In</button>
       </form>
       <p id="loginError" class="error-text hidden"></p>
+      <div class="login-footer muted">
+        Scheduled Crawling &middot; Playwright Pools &middot; Quality Rules &middot; REST API
+      </div>
     </div>
   </div>
 
   <div id="appShell" class="app-shell hidden">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-          <path d="M2 17l10 5 10-5"></path>
-          <path d="M2 12l10 5 10-5"></path>
-        </svg>
+        <span class="brand-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
         <div>
           <div class="sidebar-title">DataHarvest</div>
-          <div class="sidebar-sub">Operations Console</div>
+          <div class="sidebar-sub">Extraction Platform</div>
         </div>
       </div>
 
       <nav class="nav-list" role="tablist">
+        <div class="nav-group-label">Operations</div>
         <button class="nav-item active" data-tab="runs" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
@@ -63,6 +74,8 @@
           </svg>
           Crawl Sources
         </button>
+
+        <div class="nav-group-label">Data &amp; Quality</div>
         <button class="nav-item" data-tab="items" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
@@ -80,6 +93,8 @@
           </svg>
           Change Detection
         </button>
+
+        <div class="nav-group-label">Infrastructure</div>
         <button class="nav-item" data-tab="infra" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
@@ -92,10 +107,17 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a href="/docs" target="_blank" rel="noopener" class="nav-link">OpenAPI Docs (/docs)</a>
+        <a href="/docs" target="_blank" rel="noopener" class="nav-link">
+          API Reference (/docs)
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
         <div class="operator-row">
           <span class="status-dot"></span>
-          <span class="operator-name">Operator</span>
+          <span class="operator-name">admin</span>
           <button id="logoutBtn" class="btn-link" type="button">Sign out</button>
         </div>
       </div>
@@ -103,7 +125,7 @@
 
     <div class="workspace">
       <header class="workspace-header">
-        <div>
+        <div class="header-title-block">
           <h2 id="pageTitle">Overview &amp; Runs</h2>
           <span class="muted" id="lastUpdated">Last synced: -</span>
         </div>
@@ -112,35 +134,51 @@
             <input type="checkbox" id="autoRefreshToggle" /> Auto-refresh (15s)
           </label>
           <button class="btn btn-secondary" id="globalRefreshBtn" type="button">Refresh</button>
+          <button class="btn btn-primary" id="quickNewSourceBtn" type="button">+ New Source</button>
         </div>
       </header>
 
       <main class="workspace-body">
         <section class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Active Sources</div>
+            <div class="kpi-top">
+              <span class="kpi-label">Active Sources</span>
+              <span class="kpi-pill">TARGETS</span>
+            </div>
             <div class="kpi-value" id="kpiSources">0 / 0</div>
-            <div class="kpi-sub">Configured targets</div>
+            <div class="kpi-sub">Configured crawl pipelines</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Run Success Rate</div>
+            <div class="kpi-top">
+              <span class="kpi-label">Run Success Rate</span>
+              <span class="kpi-pill">HEALTH</span>
+            </div>
             <div class="kpi-value" id="kpiSuccessRate">0%</div>
             <div class="kpi-sub" id="kpiRunsSub">0 completed, 0 failed</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Valid Items</div>
+            <div class="kpi-top">
+              <span class="kpi-label">Valid Items</span>
+              <span class="kpi-pill">QUALITY</span>
+            </div>
             <div class="kpi-value" id="kpiItems">0</div>
             <div class="kpi-sub" id="kpiAnomaliesSub">0 anomalies flagged</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Bandwidth Used</div>
+            <div class="kpi-top">
+              <span class="kpi-label">Bandwidth Used</span>
+              <span class="kpi-pill">NETWORK</span>
+            </div>
             <div class="kpi-value" id="kpiBandwidth">0 MB</div>
-            <div class="kpi-sub">Total network payload</div>
+            <div class="kpi-sub">Total payload transferred</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Healthy Proxies</div>
+            <div class="kpi-top">
+              <span class="kpi-label">Healthy Proxies</span>
+              <span class="kpi-pill">EGRESS</span>
+            </div>
             <div class="kpi-value" id="kpiProxies">0 / 0</div>
-            <div class="kpi-sub">Active egress pool</div>
+            <div class="kpi-sub">Verified proxy endpoints</div>
           </div>
         </section>
 
@@ -150,12 +188,19 @@
             <div class="card">
               <div class="card-header">
                 <h3>Items Extracted vs Valid (Recent Runs)</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="swatch swatch-light"></i> Extracted</span>
+                  <span class="legend-item"><i class="swatch swatch-dark"></i> Valid</span>
+                </div>
               </div>
               <div id="itemsChart" class="chart-box"></div>
             </div>
             <div class="card">
               <div class="card-header">
                 <h3>Bandwidth per Run (KB)</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="swatch swatch-light"></i> Payload KB</span>
+                </div>
               </div>
               <div id="bandwidthChart" class="chart-box"></div>
             </div>
@@ -163,10 +208,10 @@
 
           <div id="emptyOnboarding" class="card empty-state hidden">
             <h3>No crawl runs recorded yet</h3>
-            <p class="muted">Register a target website or load a public scraping sandbox to test static (httpx) or dynamic (Playwright) extraction end-to-end.</p>
+            <p class="muted">Configure a custom target in <strong>Crawl Sources</strong> or run a live extraction against a public scraping sandbox to populate metrics, quality checks, and exports.</p>
             <div class="toolbar">
-              <button class="btn btn-primary" id="seedBooksBtn" type="button">Load Static Sandbox (Books to Scrape)</button>
-              <button class="btn btn-secondary" id="seedQuotesJsBtn" type="button">Load Playwright Sandbox (Quotes JS)</button>
+              <button class="btn btn-primary" id="seedBooksBtn" type="button">Run Static Sandbox (Books to Scrape)</button>
+              <button class="btn btn-secondary" id="seedQuotesJsBtn" type="button">Run Playwright Sandbox (Quotes JS)</button>
             </div>
           </div>
 

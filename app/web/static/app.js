@@ -586,6 +586,10 @@ document.getElementById("apiKeyForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("globalRefreshBtn").addEventListener("click", loadAll);
+document.getElementById("quickNewSourceBtn").addEventListener("click", () => {
+  const sourcesTabBtn = document.querySelector('.nav-item[data-tab="sources"]');
+  if (sourcesTabBtn) sourcesTabBtn.click();
+});
 document.getElementById("presetBooksBtn").addEventListener("click", () => applyPreset("books"));
 document.getElementById("presetQuotesBtn").addEventListener("click", () => applyPreset("quotes"));
 document.getElementById("seedBooksBtn").addEventListener("click", () => seedAndRunSandbox("books"));
