@@ -10,6 +10,13 @@ function apiUrl(path) {
   return `${getApiBase()}${path}`;
 }
 
+function syncDocsLinks() {
+  const base = getApiBase();
+  document.querySelectorAll(".api-docs-link").forEach((el) => {
+    el.href = `${base}/docs`;
+  });
+}
+
 const state = {
   runsPage: 1,
   itemsPage: 1,
@@ -673,6 +680,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   const apiBaseVal = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
   if (apiBaseVal) localStorage.setItem(API_BASE_KEY, apiBaseVal);
   else localStorage.removeItem(API_BASE_KEY);
+  syncDocsLinks();
   const uname = document.getElementById("loginUsername").value.trim();
   const resp = await fetch(apiUrl("/api/v1/auth/token"), {
     method: "POST",
@@ -814,6 +822,7 @@ document.getElementById("exportChangesCsvBtn").addEventListener("click", () => d
 document.getElementById("exportChangesJsonBtn").addEventListener("click", () => downloadExport("/api/v1/exports/changes", "dataharvest_changes", "json"));
 
 document.getElementById("apiBaseInput").value = getApiBase();
+syncDocsLinks();
 applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 if (getToken()) showDashboard();
 else showLogin();
