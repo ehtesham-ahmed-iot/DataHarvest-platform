@@ -87,9 +87,9 @@ function renderBarChart(containerId, labels, seriesA, seriesB = null, unit = "")
 
   el.innerHTML = `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="140">
-      <line x1="${padL}" y1="${12 + plotH}" x2="${w - 10}" y2="${12 + plotH}" stroke="#e2e8f0" />
-      <text x="${padL - 4}" y="18" text-anchor="end" font-size="10" fill="#64748b">${Math.round(maxVal)}${unit}</text>
-      <text x="${padL - 4}" y="${12 + plotH}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+      <line x1="${padL}" y1="${12 + plotH}" x2="${w - 10}" y2="${12 + plotH}" stroke="rgba(255,255,255,0.12)" />
+      <text x="${padL - 4}" y="18" text-anchor="end" font-size="10" fill="#8b95a7">${Math.round(maxVal)}${unit}</text>
+      <text x="${padL - 4}" y="${12 + plotH}" text-anchor="end" font-size="10" fill="#8b95a7">0</text>
       ${bars}
     </svg>
   `;
@@ -586,6 +586,10 @@ document.getElementById("apiKeyForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("globalRefreshBtn").addEventListener("click", loadAll);
+document.getElementById("togglePasswordBtn").addEventListener("click", () => {
+  const input = document.getElementById("loginPassword");
+  input.type = input.type === "password" ? "text" : "password";
+});
 document.getElementById("quickNewSourceBtn").addEventListener("click", () => {
   const sourcesTabBtn = document.querySelector('.nav-item[data-tab="sources"]');
   if (sourcesTabBtn) sourcesTabBtn.click();
