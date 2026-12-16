@@ -178,13 +178,17 @@ def _discover_repeated_pattern(soup: BeautifulSoup) -> tuple[str | None, dict[st
     if title_sels:
         fields["title"] = list(dict.fromkeys(title_sels))
 
-    # Price
-    price_sels: list[str] = []
-    for el in sample.find_all(["span", "p", "div", "strong"]):
-        if _PRICE_RE.search(el.get_text(" ", strip=True)):
-            price_sels.append(_css_for_tag(el))
-    if price_sels:
-        fields["price"] = list(dict.fromkeys(price_sels[:3]))
+    # Price (prefer innermost/leaf elements with short text so wrapper divs aren't matched)
+    price_candidates: list[tuple[int, str]] = []
+    for el in sample.find_all(["span", "p", "div", "strong", "b"]):
+        if el.find(["div", "p", "ul", "table"]):
+            continue
+        txt = el.get_text(" ", strip=True)
+        if len(txt) <= 45 and _PRICE_RE.search(txt):
+            price_candidates.append((len(txt), _css_for_tag(el)))
+    if price_candidates:
+        price_candidates.sort(key=lambda x: x[0])
+        fields["price"] = list(dict.fromkeys(sel for _, sel in price_candidates[:3]))
 
     # URL
     if sample.find("a", href=True):
