@@ -44,6 +44,7 @@ function showLogin() {
   document.getElementById("sidebarUserBox").classList.add("hidden");
   document.getElementById("unauthBanner").classList.remove("hidden");
   document.getElementById("authedContent").classList.add("hidden");
+  document.querySelector(".nav-list").classList.add("locked");
   document.querySelectorAll(".auth-only").forEach((el) => el.classList.add("hidden"));
   document.getElementById("lastUpdated").textContent = "Not signed in";
 }
@@ -53,7 +54,10 @@ function showDashboard() {
   document.getElementById("sidebarUserBox").classList.remove("hidden");
   document.getElementById("unauthBanner").classList.add("hidden");
   document.getElementById("authedContent").classList.remove("hidden");
+  document.querySelector(".nav-list").classList.remove("locked");
   document.querySelectorAll(".auth-only").forEach((el) => el.classList.remove("hidden"));
+  const uname = localStorage.getItem("dh_username") || "Operator";
+  document.getElementById("sessionUsername").textContent = uname;
   loadAll();
 }
 
@@ -400,80 +404,6 @@ async function loadAll() {
   document.getElementById("lastUpdated").textContent = `Last synced: ${new Date().toLocaleTimeString()}`;
 }
 
-function applyPreset(kind) {
-  if (kind === "books") {
-    document.getElementById("srcName").value = "Books to Scrape (Static)";
-    document.getElementById("srcBaseUrl").value = "https://books.toscrape.com/";
-    document.getElementById("srcEngine").value = "static";
-    document.getElementById("srcItemSelector").value = "article.product_pod";
-    document.getElementById("srcPaginationSelector").value = "li.next a";
-    document.getElementById("srcFieldSelectors").value = JSON.stringify({
-      title: ["h3 a::attr(title)", "h3 a"],
-      price: [".price_color"],
-      url: ["h3 a::attr(href)"],
-    });
-  } else {
-    document.getElementById("srcName").value = "Quotes JS (Playwright)";
-    document.getElementById("srcBaseUrl").value = "https://quotes.toscrape.com/js/";
-    document.getElementById("srcEngine").value = "playwright";
-    document.getElementById("srcItemSelector").value = "div.quote";
-    document.getElementById("srcPaginationSelector").value = "li.next a";
-    document.getElementById("srcFieldSelectors").value = JSON.stringify({
-      title: ["span.text"],
-      description: ["small.author"],
-    });
-  }
-}
-
-async function seedAndRunSandbox(kind) {
-  const payload =
-    kind === "books"
-      ? {
-          name: "Books to Scrape (Static)",
-          base_url: "https://books.toscrape.com/",
-          engine: "static",
-          item_selector: "article.product_pod",
-          pagination_selector: "li.next a",
-          max_pages: 2,
-          schedule_minutes: 60,
-          throttle_seconds: 1.0,
-          respect_robots_txt: true,
-          field_selectors: {
-            title: ["h3 a::attr(title)", "h3 a"],
-            price: [".price_color"],
-            url: ["h3 a::attr(href)"],
-          },
-        }
-      : {
-          name: "Quotes JS (Playwright)",
-          base_url: "https://quotes.toscrape.com/js/",
-          engine: "playwright",
-          item_selector: "div.quote",
-          pagination_selector: "li.next a",
-          max_pages: 1,
-          schedule_minutes: 60,
-          throttle_seconds: 1.0,
-          respect_robots_txt: true,
-          field_selectors: {
-            title: ["span.text"],
-            description: ["small.author"],
-          },
-        };
-
-  const resp = await apiFetch("/api/v1/sources", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-  if (!resp.ok) {
-    const err = await resp.json();
-    showToast(err.detail || "Could not create sandbox source", true);
-    return;
-  }
-  const src = await resp.json();
-  showToast(`Created "${src.name}", starting crawl...`);
-  await window.triggerRun(src.id, null);
-}
-
 function stopAutoRefresh() {
   if (state.autoRefreshTimer) {
     clearInterval(state.autoRefreshTimer);
@@ -507,11 +437,13 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   }
   const data = await resp.json();
   localStorage.setItem(TOKEN_KEY, data.access_token);
+  localStorage.setItem("dh_username", document.getElementById("loginUsername").value.trim());
   showDashboard();
 });
 
 document.getElementById("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem("dh_username");
   showLogin();
 });
 
@@ -554,7 +486,6 @@ document.getElementById("sourceForm").addEventListener("submit", async (e) => {
   }
   showToast("Crawl source saved");
   e.target.reset();
-  applyPreset("books");
   await loadAll();
 });
 
@@ -601,10 +532,10 @@ document.getElementById("quickNewSourceBtn").addEventListener("click", () => {
   const sourcesTabBtn = document.querySelector('.nav-item[data-tab="sources"]');
   if (sourcesTabBtn) sourcesTabBtn.click();
 });
-document.getElementById("presetBooksBtn").addEventListener("click", () => applyPreset("books"));
-document.getElementById("presetQuotesBtn").addEventListener("click", () => applyPreset("quotes"));
-document.getElementById("seedBooksBtn").addEventListener("click", () => seedAndRunSandbox("books"));
-document.getElementById("seedQuotesJsBtn").addEventListener("click", () => seedAndRunSandbox("quotes"));
+document.getElementById("goToSourcesBtn").addEventListener("click", () => {
+  const sourcesTabBtn = document.querySelector('.nav-item[data-tab="sources"]');
+  if (sourcesTabBtn) sourcesTabBtn.click();
+});
 
 document.getElementById("filterItemsBtn").addEventListener("click", () => {
   state.itemsPage = 1;

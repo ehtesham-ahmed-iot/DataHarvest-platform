@@ -227,26 +227,83 @@ a { color: var(--info); }
 }
 .btn-login:hover { background: #2d3442; }
 
-.sidebar-footer {
-  padding: 12px 6px 4px;
-  border-top: 1px solid var(--border);
+.sidebar-session-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.session-header {
+  display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.session-user {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.btn-logout {
+  width: 100%;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-logout:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.nav-list.locked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.signed-out-panel {
+  max-width: 560px;
+  padding: 28px;
+}
+
+.signed-out-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.status-dot-muted {
+  background: var(--muted);
 }
 
 .nav-link {
   color: var(--info);
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .nav-link:hover { text-decoration: underline; }
-
-.operator-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
 
 .status-dot {
   width: 7px;
@@ -254,16 +311,6 @@ a { color: var(--info); }
   border-radius: 50%;
   background: var(--ok);
 }
-
-.btn-link {
-  background: none;
-  border: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 12px;
-  padding: 0;
-}
-.btn-link:hover { color: #fff; text-decoration: underline; }
 
 .workspace-body {
   flex: 1;

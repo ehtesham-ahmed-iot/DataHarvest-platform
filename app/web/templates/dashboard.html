@@ -83,7 +83,7 @@
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
-                <input type="text" id="loginUsername" value="admin" placeholder="Username" autocomplete="username" required />
+                <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" required />
               </div>
               <div class="input-pill">
                 <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -103,21 +103,36 @@
             <p id="loginError" class="error-text hidden"></p>
           </div>
 
-          <div id="sidebarUserBox" class="sidebar-footer hidden">
-            <a href="/docs" target="_blank" rel="noopener" class="nav-link">OpenAPI Docs (/docs)</a>
-            <div class="operator-row">
+          <div id="sidebarUserBox" class="sidebar-session-card hidden">
+            <div class="session-header">
               <span class="status-dot"></span>
-              <span class="muted" style="flex:1;">Operator: admin</span>
-              <button id="logoutBtn" class="btn-link" type="button">Sign out</button>
+              <span class="session-user" id="sessionUsername">Operator</span>
+              <span class="badge badge-ok">active</span>
             </div>
+            <a href="/docs" target="_blank" rel="noopener" class="nav-link">OpenAPI Docs (/docs)</a>
+            <button id="logoutBtn" class="btn-logout" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Log out
+            </button>
           </div>
         </div>
       </aside>
 
       <main class="workspace-body">
-        <div id="unauthBanner" class="panel empty-state">
-          <h3>Authentication required</h3>
-          <p class="muted">Sign in from the sidebar to access crawl sources, run histories, dataset exports, and proxy health telemetry.</p>
+        <div id="unauthBanner" class="panel signed-out-panel">
+          <div class="signed-out-badge">
+            <span class="status-dot status-dot-muted"></span>
+            <span>Session locked</span>
+          </div>
+          <h3>Sign in to DataHarvest Console</h3>
+          <p class="muted">Enter your operator credentials in the sidebar to manage crawl schedules, inspect run telemetry, review change events, and export datasets.</p>
+          <div class="toolbar">
+            <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary">View API Documentation (/docs)</a>
+          </div>
         </div>
 
         <div id="authedContent" class="hidden">
@@ -174,11 +189,10 @@
             </div>
 
             <div id="emptyOnboarding" class="panel empty-state hidden">
-              <h3>No crawl runs yet</h3>
-              <p class="muted">Create a source under Crawl Sources, or run a live test against a public scraping sandbox:</p>
+              <h3>No crawl runs recorded</h3>
+              <p class="muted">Register a target website under <strong>Crawl Sources</strong> and trigger a crawl to collect real items, change events, and bandwidth telemetry.</p>
               <div class="toolbar">
-                <button class="btn btn-primary" id="seedBooksBtn" type="button">Run Static Sandbox (books.toscrape.com)</button>
-                <button class="btn btn-secondary" id="seedQuotesJsBtn" type="button">Run Playwright Sandbox (quotes.toscrape.com/js)</button>
+                <button class="btn btn-primary" id="goToSourcesBtn" type="button">Configure Crawl Source</button>
               </div>
             </div>
 
@@ -221,19 +235,15 @@
             <div class="panel">
               <div class="panel-header">
                 <h3>Add Crawl Source</h3>
-                <div class="toolbar">
-                  <button class="btn btn-secondary" id="presetBooksBtn" type="button">Preset: Books (Static)</button>
-                  <button class="btn btn-secondary" id="presetQuotesBtn" type="button">Preset: Quotes JS (Playwright)</button>
-                </div>
               </div>
               <form id="sourceForm" class="form-grid">
                 <label class="field">
                   <span>Source Name</span>
-                  <input type="text" id="srcName" placeholder="e.g. Books Sandbox" required />
+                  <input type="text" id="srcName" placeholder="e.g. Target Catalog" required />
                 </label>
                 <label class="field">
                   <span>Base URL</span>
-                  <input type="url" id="srcBaseUrl" placeholder="https://books.toscrape.com/" required />
+                  <input type="url" id="srcBaseUrl" placeholder="https://example.com/catalog" required />
                 </label>
                 <label class="field">
                   <span>Engine</span>
@@ -244,11 +254,11 @@
                 </label>
                 <label class="field">
                   <span>Item CSS Selector</span>
-                  <input type="text" id="srcItemSelector" placeholder="article.product_pod" required />
+                  <input type="text" id="srcItemSelector" placeholder="CSS selector for each item card" required />
                 </label>
                 <label class="field">
                   <span>Pagination Selector (optional)</span>
-                  <input type="text" id="srcPaginationSelector" placeholder="li.next a" />
+                  <input type="text" id="srcPaginationSelector" placeholder="CSS selector for next-page link" />
                 </label>
                 <label class="field">
                   <span>Max Pages</span>
@@ -264,7 +274,7 @@
                 </label>
                 <label class="field span-2">
                   <span>Field Selectors (JSON with fallback arrays)</span>
-                  <textarea id="srcFieldSelectors" rows="3" required>{"title": ["h3 a::attr(title)", "h3 a"], "price": [".price_color"], "url": ["h3 a::attr(href)"]}</textarea>
+                  <textarea id="srcFieldSelectors" rows="3" placeholder='{"title": ["h2 a"], "price": [".price"], "url": ["h2 a::attr(href)"]}' required></textarea>
                 </label>
                 <div class="form-actions span-2">
                   <label class="checkbox-label">
