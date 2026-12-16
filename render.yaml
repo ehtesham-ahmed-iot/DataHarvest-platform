@@ -1,0 +1,70 @@
+databases:
+  - name: dataharvest-db
+    plan: free
+    databaseName: dataharvest
+    user: dataharvest
+
+services:
+  - type: keyvalue
+    name: dataharvest-redis
+    plan: free
+    ipAllowList: []
+
+  - type: web
+    name: dataharvest-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dataharvest-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: dataharvest-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: API_KEY_HASH_SALT
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        value: admin123
+      - key: PLAYWRIGHT_POOL_SIZE
+        value: "2"
+
+  - type: worker
+    name: dataharvest-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    dockerCommand: celery -A app.workers.celery_app worker --loglevel=info --concurrency=2
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dataharvest-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: dataharvest-redis
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: dataharvest-api
+          envVarKey: SECRET_KEY
+      - key: API_KEY_HASH_SALT
+        fromService:
+          type: web
+          name: dataharvest-api
+          envVarKey: API_KEY_HASH_SALT
