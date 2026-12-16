@@ -194,8 +194,8 @@ def _discover_repeated_pattern(soup: BeautifulSoup) -> tuple[str | None, dict[st
     if sample.find("img"):
         fields["image_url"] = ["img::attr(src)", "img::attr(data-src)"]
 
-    # Description / author
-    for desc_sel in (".description", ".desc", "p", "small.author"):
+    # Description / details
+    for desc_sel in (".description", ".desc", "p", "small.author", ".country-info", "[class*='info']"):
         if sample.select_one(desc_sel):
             fields["description"] = [desc_sel]
             break
