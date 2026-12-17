@@ -34,7 +34,7 @@ services:
       - key: API_KEY_HASH_SALT
         generateValue: true
       - key: ADMIN_USERNAME
-        value: admin
+        value: ehtesham
       - key: ADMIN_PASSWORD
         value: admin123
       - key: PLAYWRIGHT_POOL_SIZE

@@ -2,8 +2,16 @@ const TOKEN_KEY = "dh_access_token";
 const THEME_KEY = "dh_theme";
 const API_BASE_KEY = "dh_api_base";
 
+const DEFAULT_REMOTE_API = "https://dataharvest-api-production.up.railway.app";
+
 function getApiBase() {
-  return (localStorage.getItem(API_BASE_KEY) || "").replace(/\/+$/, "");
+  const saved = (localStorage.getItem(API_BASE_KEY) || "").replace(/\/+$/, "");
+  if (saved) return saved;
+  const host = window.location.hostname;
+  if (host !== "localhost" && host !== "127.0.0.1") {
+    return DEFAULT_REMOTE_API;
+  }
+  return "";
 }
 
 function apiUrl(path) {

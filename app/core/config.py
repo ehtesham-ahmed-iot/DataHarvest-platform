@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
 
-    admin_username: str = "admin"
+    admin_username: str = "ehtesham"
     admin_password: str = "admin123"
 
     crawler_user_agent: str = "DataHarvestBot/1.0 (+https://example.com/bot)"
