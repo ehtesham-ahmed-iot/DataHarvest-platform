@@ -199,7 +199,7 @@ def _discover_repeated_pattern(soup: BeautifulSoup) -> tuple[str | None, dict[st
         fields["image_url"] = ["img::attr(src)", "img::attr(data-src)"]
 
     # Auto-detect individual semantic child fields (e.g. .country-capital, .country-population, .country-area)
-    _skip_tokens = {"row", "col", "item", "card", "info", "header", "footer", "title", "price", "name", "btn", "button"}
+    _skip_tokens = {"row", "col", "item", "card", "info", "header", "footer", "title", "price", "name", "btn", "button", "badge"}
     for el in sample.find_all(["span", "dd", "td", "small", "div"]):
         classes = el.get("class") or []
         if not classes:
