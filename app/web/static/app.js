@@ -55,6 +55,7 @@ function switchTab(tabName) {
   btn.classList.add("active");
   document.getElementById("pageTitle").textContent = btn.textContent.trim();
   document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+  document.querySelector(".sidebar").classList.remove("open");
 }
 
 async function apiFetch(path, options = {}) {
@@ -769,6 +770,9 @@ document.getElementById("apiKeyForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("globalRefreshBtn").addEventListener("click", loadAll);
+document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+  document.querySelector(".sidebar").classList.toggle("open");
+});
 document.getElementById("quickNewScrapeBtn").addEventListener("click", () => switchTab("scraper"));
 document.getElementById("goToScraperBtn").addEventListener("click", () => switchTab("scraper"));
 document.getElementById("togglePasswordBtn").addEventListener("click", () => {

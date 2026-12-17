@@ -421,7 +421,7 @@ a { color: var(--info); }
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -548,7 +548,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 
 .split-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -608,10 +608,37 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 .hidden { display: none !important; }
 .checkbox-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 
+.mobile-menu-btn {
+  display: none;
+  padding: 6px 8px;
+}
+
 @media (max-width: 820px) {
-  .app-shell { height: auto; overflow: visible; }
+  .mobile-menu-btn { display: inline-flex; }
+  .global-bar {
+    height: auto;
+    min-height: 50px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .global-bar-right {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sync-text { display: none; }
+  .app-shell { height: auto; min-height: 100vh; overflow: visible; }
   .main-layout { flex-direction: column; overflow: visible; }
-  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; }
-  .workspace-body { overflow-y: visible; }
+  .sidebar {
+    display: none;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow-y: visible;
+  }
+  .sidebar.open { display: flex; }
+  .workspace-body { padding: 14px 12px 32px; overflow-y: visible; }
+  .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .span-2 { grid-column: span 1; }
 }
