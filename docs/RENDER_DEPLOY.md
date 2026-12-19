@@ -1,4 +1,4 @@
-# Deploying DataHarvest Backend on Render
+# Deploying DataHarvest Backend on Render(Alternate)
 
 This repository includes a [render.yaml](../render.yaml) Blueprint that provisions:
 - **PostgreSQL** (`dataharvest-db`)
