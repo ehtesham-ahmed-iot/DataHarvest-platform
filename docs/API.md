@@ -13,7 +13,7 @@ All `/api/v1/*` endpoints (except `/api/v1/health` and `/api/v1/auth/token`) req
 POST /api/v1/auth/token
 Content-Type: application/json
 
-{"username": "admin", "password": "admin123"}
+{"username": "", "password": ""}
 ```
 
 ## Endpoints
