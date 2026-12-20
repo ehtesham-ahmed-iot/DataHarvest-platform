@@ -46,7 +46,7 @@ Detailed documentation:
 docker compose up --build
 ```
 
-3. Open `http://localhost:8000` and sign in with the default operator credentials from `.env.example` (`ehtesham` / `admin123`).
+3. Open `http://localhost:8000` and sign in with the default operator credentials from `.env.example` (`admin` / `admin123`).
 
 ## Live Deployment & Operator Access
 
