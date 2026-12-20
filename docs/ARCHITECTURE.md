@@ -138,3 +138,11 @@ flowchart TD
     L --> M["Snapshot Diffing (New, Removed, Price, Content, Avail, Layout)"]
     M --> N["PostgreSQL Storage + Live Monitor + CSV/JSON Exports"]
 ```
+
+## 4. Deployment Architecture (Vercel + Railway / Docker Compose / Render)
+
+- **Frontend (Vercel)**: Serves the static 12-page Operations Console (`app/web/templates/dashboard.html`, `app/web/static/*`) via `vercel.json` and connects to the backend API over HTTPS.
+- **Backend & Database (Railway)**: Runs the FastAPI + Playwright Docker container (`Dockerfile`) with managed PostgreSQL (`https://dataharvest-api-production.up.railway.app`).
+- **Local / Alternative Deployments**:
+  - **Docker Compose (`docker-compose.yml`)**: Full 5-service stack (`web`, `worker`, `beat`, `postgres`, `redis`).
+  - **Render (`render.yaml`)**: Alternative Blueprint configuration for PostgreSQL, Redis, and FastAPI Docker Web Service.
