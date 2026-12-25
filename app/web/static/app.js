@@ -256,6 +256,31 @@ async function pollLiveRun(runId) {
     box.textContent = logs || (r.error_message || "Waiting for worker logs...");
     box.scrollTop = box.scrollHeight;
 
+    const tasksResp = await apiFetch(`/api/v1/runs/${runId}/tasks`);
+    if (tasksResp.ok) {
+      const tasks = await tasksResp.json();
+      const dagBody = document.getElementById("liveDagBody");
+      dagBody.innerHTML = "";
+      for (const t of tasks) {
+        const deps = (t.depends_on || []).join(", ") || "-";
+        const summaryStr = t.error_message
+          ? t.error_message
+          : Object.entries(t.output_summary || {}).map(([k, v]) => `${k}=${v}`).join(", ") || "-";
+        const badgeCls =
+          t.status === "success" ? "badge-ok" : t.status === "failed" ? "badge-bad" : "badge-warn";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${t.task_name}</code></td>
+          <td class="muted">${deps}</td>
+          <td><span class="badge ${badgeCls}">${t.status}</span></td>
+          <td>${t.attempt} / ${t.max_retries + 1}</td>
+          <td>${t.duration_ms != null ? t.duration_ms + " ms" : "-"}</td>
+          <td class="muted">${summaryStr}</td>
+        `;
+        dagBody.appendChild(tr);
+      }
+    }
+
     const isActive = r.status === "queued" || r.status === "running";
     document.getElementById("cancelLiveRunBtn").classList.toggle("hidden", !isActive);
     document.getElementById("viewRunDatasetBtn").classList.toggle("hidden", isActive || r.items_extracted === 0);
@@ -302,12 +327,15 @@ async function loadSources() {
     const healthHtml = s.layout_broken
       ? '<span class="badge badge-bad">Layout broken - repair</span>'
       : `<code>${s.last_dom_fingerprint || "-"}</code>`;
+    const schedText = s.cron_expression
+      ? `cron: ${s.cron_expression}`
+      : `${s.schedule_preset} (${s.schedule_minutes}m)`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${s.id}</td>
       <td><strong>${s.name}</strong><br><span class="muted">${s.base_url}</span></td>
       <td><span class="badge badge-info">${s.engine}</span> <span class="muted">${s.extraction_mode}</span></td>
-      <td>${s.schedule_preset} (${s.schedule_minutes}m)</td>
+      <td><code>${schedText}</code></td>
       <td>${healthHtml}</td>
       <td class="toolbar">
         <button class="btn btn-primary" onclick="triggerRun(${s.id}, false)">Run (Worker)</button>
@@ -320,7 +348,7 @@ async function loadSources() {
     const str = document.createElement("tr");
     str.innerHTML = `
       <td><strong>${s.name}</strong></td>
-      <td>${s.schedule_preset} (${s.schedule_minutes}m)</td>
+      <td><code>${schedText}</code></td>
       <td>${s.is_paused ? '<span class="badge badge-warn">Paused</span>' : '<span class="badge badge-ok">Active</span>'}</td>
       <td>${s.next_run_at ? new Date(s.next_run_at).toLocaleString() : "Manual"}</td>
       <td>${s.allow_concurrent_runs ? "Allowed" : "Prevented"}</td>
@@ -659,6 +687,10 @@ async function saveAnalyzedSource(runImmediately = false) {
     pagination_selector: document.getElementById("azPaginationSelector").value.trim() || null,
     max_pages: Number(document.getElementById("azMaxPages").value),
     schedule_preset: document.getElementById("azSchedulePreset").value,
+    cron_expression:
+      document.getElementById("azSchedulePreset").value === "cron"
+        ? document.getElementById("azCronExpression").value.trim() || null
+        : null,
     throttle_seconds: Number(document.getElementById("azThrottle").value),
     field_selectors: Object.keys(filteredSelectors).length ? filteredSelectors : allSelectors,
   };
@@ -777,6 +809,9 @@ document.getElementById("apiKeyForm").addEventListener("submit", async (e) => {
   await loadApiKeys();
 });
 
+document.getElementById("azSchedulePreset").addEventListener("change", (e) => {
+  document.getElementById("azCronWrap").classList.toggle("hidden", e.target.value !== "cron");
+});
 document.getElementById("globalRefreshBtn").addEventListener("click", loadAll);
 document.getElementById("mobileMenuBtn").addEventListener("click", () => {
   document.querySelector(".sidebar").classList.toggle("open");

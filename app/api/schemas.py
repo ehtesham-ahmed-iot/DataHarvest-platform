@@ -70,8 +70,9 @@ class CrawlSourceCreate(BaseModel):
     field_selectors: dict[str, list[str]]
     pagination_selector: str | None = None
     max_pages: int = Field(default=3, ge=1, le=50)
-    schedule_preset: Literal["manual", "hourly", "daily", "weekly", "custom"] = "custom"
+    schedule_preset: Literal["manual", "hourly", "daily", "weekly", "cron", "custom"] = "custom"
     schedule_minutes: int = Field(default=60, ge=0, le=10080)
+    cron_expression: str | None = Field(default=None, max_length=128)
     throttle_seconds: float = Field(default=2.0, ge=0.0, le=60.0)
     respect_robots_txt: bool = True
     is_active: bool = True
@@ -89,8 +90,9 @@ class CrawlSourceUpdate(BaseModel):
     field_selectors: dict[str, list[str]] | None = None
     pagination_selector: str | None = None
     max_pages: int | None = Field(default=None, ge=1, le=50)
-    schedule_preset: Literal["manual", "hourly", "daily", "weekly", "custom"] | None = None
+    schedule_preset: Literal["manual", "hourly", "daily", "weekly", "cron", "custom"] | None = None
     schedule_minutes: int | None = Field(default=None, ge=0, le=10080)
+    cron_expression: str | None = Field(default=None, max_length=128)
     throttle_seconds: float | None = Field(default=None, ge=0.0, le=60.0)
     respect_robots_txt: bool | None = None
     is_active: bool | None = None
@@ -114,6 +116,7 @@ class CrawlSourceRead(BaseModel):
     max_pages: int
     schedule_preset: str
     schedule_minutes: int
+    cron_expression: str | None
     throttle_seconds: float
     respect_robots_txt: bool
     is_active: bool
@@ -264,6 +267,24 @@ class MonitoringOverview(BaseModel):
     total_bandwidth_mb: float
     healthy_proxies: int
     total_proxies: int
+
+
+class TaskExecutionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    run_id: int
+    task_name: str
+    depends_on: list[str]
+    status: str
+    attempt: int
+    max_retries: int
+    started_at: datetime | None
+    finished_at: datetime | None
+    duration_ms: int | None
+    error_message: str | None
+    output_summary: dict[str, Any]
+    created_at: datetime
 
 
 class QualitySummary(BaseModel):

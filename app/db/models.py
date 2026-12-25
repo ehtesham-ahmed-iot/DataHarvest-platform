@@ -79,6 +79,7 @@ class CrawlSource(Base):
     max_pages: Mapped[int] = mapped_column(Integer, default=3)
     schedule_preset: Mapped[str] = mapped_column(String(32), default="custom")
     schedule_minutes: Mapped[int] = mapped_column(Integer, default=60)
+    cron_expression: Mapped[str | None] = mapped_column(String(128), nullable=True)
     throttle_seconds: Mapped[float] = mapped_column(Float, default=2.0)
     respect_robots_txt: Mapped[bool] = mapped_column(Boolean, default=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -130,6 +131,33 @@ class CrawlRun(Base):
         foreign_keys="ChangeEvent.run_id",
         cascade="all, delete-orphan",
     )
+    tasks: Mapped[list["TaskExecution"]] = relationship(
+        back_populates="run",
+        cascade="all, delete-orphan",
+    )
+
+
+class TaskExecution(Base):
+    __tablename__ = "task_executions"
+    __table_args__ = (
+        Index("ix_task_executions_run_task", "run_id", "task_name"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("crawl_runs.id", ondelete="CASCADE"), index=True)
+    task_name: Mapped[str] = mapped_column(String(64), index=True)
+    depends_on: Mapped[list[str]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(32), default="pending", index=True)
+    attempt: Mapped[int] = mapped_column(Integer, default=0)
+    max_retries: Mapped[int] = mapped_column(Integer, default=2)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    output_summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    run: Mapped["CrawlRun"] = relationship(back_populates="tasks")
 
 
 class CrawledItem(Base):

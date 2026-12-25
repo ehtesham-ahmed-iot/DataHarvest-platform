@@ -32,6 +32,7 @@ from app.api.schemas import (
     ProxyCreate,
     ProxyRead,
     QualitySummary,
+    TaskExecutionRead,
     TokenResponse,
 )
 from app.core.config import get_settings
@@ -46,11 +47,13 @@ from app.db.models import (
     CrawlSource,
     CrawledItem,
     ProxyEndpoint,
+    TaskExecution,
     User,
 )
 from app.db.session import get_db
 from app.services.crawl_runner import execute_crawl_run
 from app.services.proxy_health import check_proxy_endpoint
+from app.workers.orchestrator import compute_next_run_at, validate_cron_expression
 from app.workers.tasks import compute_schedule_minutes
 
 router = APIRouter(prefix="/api/v1")
@@ -202,10 +205,23 @@ def create_source(
     if existing:
         raise HTTPException(status_code=409, detail="Source with this name already exists")
 
+    cron_expr: str | None = None
+    if payload.cron_expression:
+        try:
+            cron_expr = validate_cron_expression(payload.cron_expression)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    elif payload.schedule_preset == "cron":
+        raise HTTPException(status_code=400, detail="cron_expression is required when schedule_preset is 'cron'")
+
     sched_mins = compute_schedule_minutes(payload.schedule_preset, payload.schedule_minutes)
     next_run = (
-        datetime.now(timezone.utc) + timedelta(minutes=sched_mins)
-        if sched_mins > 0 and payload.is_active and not payload.is_paused
+        compute_next_run_at(
+            schedule_preset=payload.schedule_preset,
+            schedule_minutes=sched_mins,
+            cron_expression=cron_expr,
+        )
+        if payload.is_active and not payload.is_paused
         else None
     )
     source = CrawlSource(
@@ -220,6 +236,7 @@ def create_source(
         max_pages=payload.max_pages,
         schedule_preset=payload.schedule_preset,
         schedule_minutes=sched_mins,
+        cron_expression=cron_expr,
         throttle_seconds=payload.throttle_seconds,
         respect_robots_txt=payload.respect_robots_txt,
         is_active=payload.is_active,
@@ -265,13 +282,23 @@ def update_source(
         except SSRFError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    if "cron_expression" in updates and updates["cron_expression"]:
+        try:
+            updates["cron_expression"] = validate_cron_expression(updates["cron_expression"])
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     for key, value in updates.items():
         setattr(source, key, value)
 
-    if "schedule_preset" in updates or "schedule_minutes" in updates:
+    if "schedule_preset" in updates or "schedule_minutes" in updates or "cron_expression" in updates:
         source.schedule_minutes = compute_schedule_minutes(source.schedule_preset, source.schedule_minutes)
-        if source.schedule_minutes > 0 and source.is_active and not source.is_paused:
-            source.next_run_at = datetime.now(timezone.utc) + timedelta(minutes=source.schedule_minutes)
+        if source.is_active and not source.is_paused:
+            source.next_run_at = compute_next_run_at(
+                schedule_preset=source.schedule_preset,
+                schedule_minutes=source.schedule_minutes,
+                cron_expression=source.cron_expression,
+            )
         else:
             source.next_run_at = None
 
@@ -308,8 +335,11 @@ def resume_source(
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found")
     source.is_paused = False
-    if source.schedule_minutes > 0:
-        source.next_run_at = datetime.now(timezone.utc) + timedelta(minutes=source.schedule_minutes)
+    source.next_run_at = compute_next_run_at(
+        schedule_preset=source.schedule_preset,
+        schedule_minutes=source.schedule_minutes,
+        cron_expression=source.cron_expression,
+    )
     db.commit()
     db.refresh(source)
     return source
@@ -383,6 +413,24 @@ def get_run_status(
     res = CrawlRunRead.model_validate(run)
     res.source_name = source.name if source else None
     return res
+
+
+@router.get("/runs/{run_id}/tasks", response_model=list[TaskExecutionRead], tags=["orchestration"])
+def list_run_tasks(
+    run_id: int,
+    _: str = Depends(require_auth),
+    db: Session = Depends(get_db),
+) -> list[TaskExecution]:
+    run = db.get(CrawlRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return list(
+        db.scalars(
+            select(TaskExecution)
+            .where(TaskExecution.run_id == run_id)
+            .order_by(TaskExecution.id.asc())
+        ).all()
+    )
 
 
 @router.post("/runs/{run_id}/cancel", response_model=CrawlRunRead, tags=["monitoring"])

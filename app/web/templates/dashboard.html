@@ -261,7 +261,12 @@
                       <option value="hourly">Hourly</option>
                       <option value="daily">Daily</option>
                       <option value="weekly">Weekly</option>
+                      <option value="cron">Cron expression</option>
                     </select>
+                  </label>
+                  <label class="field hidden" id="azCronWrap">
+                    <span>Cron Expression (UTC)</span>
+                    <input type="text" id="azCronExpression" placeholder="0 2 * * *" />
                   </label>
                   <label class="field">
                     <span>Throttle (seconds)</span>
@@ -381,6 +386,24 @@
                 </div>
               </div>
               <div class="muted" id="liveCurrentUrl" style="margin-bottom:10px;">Current URL: -</div>
+              <div style="margin-bottom:14px;">
+                <h3 style="margin:0 0 8px; font-size:14px;">Task DAG Pipeline</h3>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Task</th>
+                        <th>Depends On</th>
+                        <th>Status</th>
+                        <th>Attempt</th>
+                        <th>Duration</th>
+                        <th>Output / Error</th>
+                      </tr>
+                    </thead>
+                    <tbody id="liveDagBody"></tbody>
+                  </table>
+                </div>
+              </div>
               <div class="log-console" id="liveLogsBox">Select a run to inspect live execution logs.</div>
             </div>
           </section>
